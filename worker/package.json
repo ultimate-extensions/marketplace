@@ -1,0 +1,9 @@
+{
+  "name": "ultimate-extensions-installs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/",
+    "check": "node --check src/*.ts test/*.ts"
+  }
+}
