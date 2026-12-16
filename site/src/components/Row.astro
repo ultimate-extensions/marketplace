@@ -1,0 +1,9 @@
+---
+import Card from './Card.astro';
+import type { Extension } from '../lib/data';
+const { title, items, href } = Astro.props as { title: string; items: Extension[]; href: string };
+---
+<section class="section" aria-labelledby={`h-${title}`}>
+  <div class="section-head"><h2 id={`h-${title}`}>{title}</h2><a class="more" href={href}>View all →</a></div>
+  <ul class="cards row">{items.map((e) => <li><Card e={e} /></li>)}</ul>
+</section>

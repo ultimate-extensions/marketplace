@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { REPO_URL, reportUrl } from '../lib/data';
+---
+<Base title="Policy" description="Listings are automated and not reviewed. How to report an extension, how we remove one and what this site stores.">
+  <div class="wrap page">
+    <div class="prose">
+      <p class="crumbs">Policy</p>
+      <h1>Policy</h1>
+      <div class="callout"><b>Listings are not reviewed.</b> Extensions run with your full rights.</div>
+
+      <h2>Not reviewed</h2>
+      <p>A robot lists each extension from GitHub. No person reads the code. The checks make sure the archive is safe to unpack and has the right files. They do not prove that the code is safe.</p>
+      <p>An extension can read your files, run commands and use your secrets. The permissions on each page are the author's own words. Ultimate does not enforce them. Read the source before you install. Install only what you trust.</p>
+
+      <h2>Report an extension</h2>
+      <p>Open an issue with the <a href={reportUrl('')}>report form</a>. Give the extension id, pick a reason (malware, broken, license or other) and add details. Each extension page has a "Report this extension" link that fills the id for you.</p>
+      <p>We aim to answer within 48 hours.</p>
+
+      <h2>Takedown</h2>
+      <ul>
+        <li>We block malware at once. We investigate after.</li>
+        <li>For other reports, we check the report and ask the author. We then block the release, the id, the repo or the owner when needed.</li>
+        <li>The block list is <a href={`${REPO_URL}/blob/main/registry/blocked.json`}><code>registry/blocked.json</code></a>. The crawler reads it on each run. A blocked extension leaves the catalogue on the next run.</li>
+        <li>Blocking does not remove code from GitHub or from computers that already installed it. Uninstall it yourself.</li>
+      </ul>
+
+      <h2>Privacy</h2>
+      <p>This site sets no cookies. It has no tracking and no analytics. The only thing it stores is your theme choice, in your browser, on your device. It never leaves your device.</p>
+      <p>Screenshots and the install archives load from GitHub. GitHub sees those requests.</p>
+    </div>
+  </div>
+</Base>

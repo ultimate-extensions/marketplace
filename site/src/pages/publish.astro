@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import { REPO_URL, categories } from '../lib/data';
+const manifest = `{
+  "id": "pull-requests",
+  "name": "Pull requests",
+  "description": "Review and merge GitHub PRs without leaving Ultimate.",
+  "version": "1.4.0",
+  "sdk": ">=1",
+  "category": "code-and-reviews",
+  "requires": ["gh"],
+  "permissions": ["network", "shell", "secrets:GITHUB_TOKEN"],
+  "screenshots": ["screenshot.webp"],
+  "license": "MIT"
+}`;
+---
+<Base title="Publish an extension" description="How to list your extension for Ultimate. Add a topic, push a tag and publish a release.">
+  <div class="wrap page">
+    <div class="prose">
+      <p class="crumbs">Publish</p>
+      <h1>Publish an extension</h1>
+      <p>You do not submit anything. A crawler finds your repo on GitHub and lists each release that passes the checks. Listings are not reviewed.</p>
+
+      <h2>1. Add a manifest</h2>
+      <p>Put <code>ultimate.json</code> next to your <code>README.md</code>, in the extension folder.</p>
+      <pre><code>{manifest}</code></pre>
+      <table>
+        <thead><tr><th>Field</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td><code>id</code></td><td>Required. Lowercase letters, digits and hyphens. 2–40 characters. It is the folder name after install. It must not be a built-in extension name.</td></tr>
+          <tr><td><code>name</code></td><td>Required. 1–40 characters.</td></tr>
+          <tr><td><code>description</code></td><td>Required. One sentence, 10–140 characters.</td></tr>
+          <tr><td><code>version</code></td><td>Required. Semver <code>X.Y.Z</code>. It must equal the version in the release tag.</td></tr>
+          <tr><td><code>sdk</code></td><td>Required. A range of extension API levels, for example <code>&gt;=1 &lt;3</code>, or <code>*</code>.</td></tr>
+          <tr><td><code>category</code></td><td>Required. One of: {categories.map((c) => c.id).join(', ')}.</td></tr>
+          <tr><td><code>requires</code></td><td>Optional. Programs or services the extension needs, for example <code>gh</code> or <code>docker</code>.</td></tr>
+          <tr><td><code>permissions</code></td><td>Optional. Any of <code>network</code>, <code>shell</code>, <code>files</code>, <code>models</code>, <code>secrets:NAME</code>. Ultimate does not enforce them. The page shows them before install.</td></tr>
+          <tr><td><code>screenshots</code></td><td>Optional. Up to 6 paths in the folder (<code>.webp</code>, <code>.png</code>, <code>.jpg</code>, <code>.gif</code>). The first is the card image.</td></tr>
+          <tr><td><code>license</code></td><td>Optional. An SPDX id. The repo license is used when it is missing.</td></tr>
+        </tbody>
+      </table>
+      <p>The folder needs <code>README.md</code> and <code>server.ts</code> or <code>web.solid.tsx</code>.</p>
+
+      <h2>2. Add the topic</h2>
+      <p>Add the GitHub topic <code>ultimate-extension</code> to your repo. Forks and archived repos are skipped.</p>
+
+      <h2>3. Push a tag</h2>
+      <ul>
+        <li><code>vX.Y.Z</code> when the repo holds one extension at its root.</li>
+        <li><code>&lt;id&gt;/vX.Y.Z</code> when the repo holds many extensions, each in the folder <code>&lt;id&gt;/</code>.</li>
+      </ul>
+
+      <h2>4. Publish a release</h2>
+      <p>Publish a GitHub release for the tag. Attach one asset named <code>&lt;id&gt;-&lt;version&gt;.tar.gz</code>. The archive holds one top-level folder <code>&lt;id&gt;/</code>. Drafts and prereleases are skipped.</p>
+      <p>Do this from a tag push: copy <a href={`${REPO_URL}/blob/main/registry/templates/release.yml`}><code>registry/templates/release.yml</code></a> to <code>.github/workflows/release.yml</code> in your repo.</p>
+
+      <h2>The checks</h2>
+      <p>The crawler lists a release when all of these pass:</p>
+      <ul>
+        <li>The asset exists, unpacks safely and is under 20 MB. It has no absolute paths, no <code>..</code> and no links out of the folder.</li>
+        <li><code>ultimate.json</code> is valid. Its <code>id</code> and <code>version</code> match the tag and the asset name.</li>
+        <li>The folder has <code>README.md</code> and <code>server.ts</code> or <code>web.solid.tsx</code>.</li>
+        <li>The <code>id</code> is not a built-in name. No other repo listed it first.</li>
+        <li>The repo, the owner and the <code>id</code> are not in <code>registry/blocked.json</code>.</li>
+        <li><code>scripts/check-extension.ts</code> passes against the pinned Ultimate version.</li>
+      </ul>
+      <p>The crawler never runs your code.</p>
+
+      <h2>My release is missing</h2>
+      <p>Open <a href="/report.json"><code>report.json</code></a>. It has one entry for each release the crawler saw. Find your repo and tag. The <code>status</code> is <code>listed</code> or <code>rejected</code>. A rejected entry lists its <code>reasons</code>. The crawler runs again every few hours.</p>
+    </div>
+  </div>
+</Base>

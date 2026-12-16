@@ -2,12 +2,18 @@
   "name": "Ultimate Extensions",
   "isolates": {
     "worktree": {
-      "setup": ["sh -ec 'if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; fi'"]
+      "setup": [
+        "sh -ec 'if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; fi'",
+        "sh -ec 'if [ -f site/pnpm-lock.yaml ]; then pnpm -C site install --frozen-lockfile; fi'"
+      ]
     }
   },
   "lander": {
     "checks": [
-      { "command": "sh -e .ultimate/check.sh", "timeout": 600 }
+      {
+        "command": "sh -e .ultimate/check.sh",
+        "timeout": 600
+      }
     ]
   }
 }
