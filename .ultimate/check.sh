@@ -3,7 +3,7 @@
 # Packages are the repo root and its top-level folders with a package.json.
 set -e
 found=0
-for dir in . registry site marketplace; do
+for dir in . registry site marketplace worker; do
   [ -f "$dir/package.json" ] || continue
   found=1
   for script in check test build; do
