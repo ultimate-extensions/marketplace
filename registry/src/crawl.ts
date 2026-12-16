@@ -145,7 +145,8 @@ export async function checkRelease(
 
     if (!reasons.length) {
       const result = await opts.check(folder)
-      if (!result.ok) reasons.push(`check-extension failed: ${result.output.split('\n').slice(-20).join('\n')}`)
+      const output = result.output.replaceAll(`${dir}/`, '')
+      if (!result.ok) reasons.push(`check-extension failed: ${output.split('\n').slice(-20).join('\n')}`)
     }
     return { reasons, sha256, size, manifest: reasons.length ? undefined : manifest }
   } catch (error) {
