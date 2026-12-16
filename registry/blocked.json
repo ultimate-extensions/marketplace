@@ -1,1 +1,12 @@
-{ "blocked": [] }
+{
+  "blocked": [
+    {
+      "type": "id",
+      "value": "text-size",
+      "reason": "request",
+      "note": "Test entry for the takedown path. It is not a real block and is removed after the test.",
+      "issue": "https://github.com/ultimate-extensions/marketplace/issues/1",
+      "blockedAt": "2026-12-16"
+    }
+  ]
+}
