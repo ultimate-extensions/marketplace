@@ -40,6 +40,8 @@ export type Options = {
   blocked: Blocked
   builtins: string[]
   previous?: { releases: ReportEntry[] }
+  // Extensions the deprecation window removed: their version and every older one stay out of the catalogue.
+  removed?: { removed: { id: string; repo: string; version: string }[] }
   now?: Date
   token?: string
 }
@@ -183,7 +185,7 @@ export async function crawl(opts: Options) {
   // Oldest first: the first repo to list an id owns it.
   seen.sort((a, b) => (a.release.published_at ?? '').localeCompare(b.release.published_at ?? ''))
 
-  const earlier = new Map((opts.previous?.releases ?? []).map((r) => [`${r.repo}\0${r.tag}\0${r.sha256}\0${r.checkedAgainst}`, r]))
+  const earlier = new Map((opts.previous?.releases ?? []).map((r) => [`${r.repo}\0${r.tag}\0${r.sha256}`, r]))
   const owner = new Map<string, string>()
   const report: ReportEntry[] = []
   const listed: { entry: ReportEntry; seen: Seen }[] = []
@@ -201,7 +203,11 @@ export async function crawl(opts: Options) {
       continue
     }
     const digest = s.asset?.digest?.replace(/^sha256:/, '') ?? ''
-    const cached = digest ? earlier.get(`${repo.full_name}\0${tag}\0${digest}\0${pinned}`) : undefined
+    // A release whose own checks passed stays listed when `pinned` changes (the nightly check follows it).
+    // A rejected release is checked again when `pinned` changes.
+    const found = digest ? earlier.get(`${repo.full_name}\0${tag}\0${digest}`) : undefined
+    const cached = found?.checkReasons && (!found.checkReasons.length || found.checkedAgainst === pinned) ? found : undefined
+    if (cached) base.checkedAgainst = cached.checkedAgainst
     const checked: Checked = cached?.checkReasons
       ? { reasons: cached.checkReasons, sha256: cached.sha256, size: cached.size ?? 0, manifest: cached.manifest }
       : await checkRelease(opts, repo.full_name, tag, s.asset, digest)
@@ -212,6 +218,9 @@ export async function crawl(opts: Options) {
     if (id && opts.blocked.ids.includes(id)) reasons.push(`The id "${id}" is in blocked.json.`)
     const claimed = owner.get(id)
     if (id && claimed && claimed !== repo.full_name) reasons.push(`The id "${id}" is already listed by ${claimed}.`)
+    const gone = opts.removed?.removed.find((r) => r.id === id && r.repo === repo.full_name)
+    if (gone && compareSemver(s.parsed.version, gone.version) <= 0)
+      reasons.push(`The version ${s.parsed.version} was removed as unmaintained (${gone.version} and older).`)
     const entry: ReportEntry = {
       ...base,
       id,
@@ -268,7 +277,7 @@ export async function crawl(opts: Options) {
         sha256: i.entry.sha256,
         size: i.entry.size!,
         publishedAt: i.seen.release.published_at ?? stamp,
-        checkedAgainst: pinned,
+        checkedAgainst: i.entry.checkedAgainst,
       })),
     })
     const versions = Object.fromEntries(items.map((i) => [i.entry.version, i.seen.asset!.download_count]))
@@ -296,6 +305,7 @@ if (import.meta.main) {
     blocked: readJson('blocked.json'),
     builtins: readJson('builtins.json').names,
     previous: existsSync(reportFile) ? JSON.parse(readFileSync(reportFile, 'utf8')) : undefined,
+    removed: existsSync(join(out, 'removed.json')) ? JSON.parse(readFileSync(join(out, 'removed.json'), 'utf8')) : undefined,
     token: process.env.GITHUB_TOKEN,
   })
   const write = (file: string, data: unknown) => {
