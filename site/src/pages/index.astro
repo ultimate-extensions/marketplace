@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Row from '../components/Row.astro';
 import Search from '../components/Search.astro';
+import Horizon from '../components/Horizon.astro';
 import { all, authors, categories, inCategory, popular, newest, updated, pinnedShort } from '../lib/data';
 const n = all.length;
 // While every listing is new, "Recently updated" repeats "New": show it only when it differs.
@@ -11,6 +12,7 @@ const showUpdated = !same(updated.slice(0, 4), newest.slice(0, 4));
 <Base title="Ultimate Extensions" description="Find, install and publish extensions for Ultimate. A community catalogue, listed automatically from GitHub.">
   <div class="wrap">
     <section class="hero">
+      <Horizon />
       <div>
         <h1>Extensions for Ultimate</h1>
         <p class="lead">Find, install and publish extensions for your agent. Listed automatically from GitHub. Checked against each Ultimate release.</p>

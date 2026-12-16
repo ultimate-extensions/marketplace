@@ -74,8 +74,34 @@ h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
 :root[data-theme='light'] .theme-icon-moon { display: none; }
 
 /* Hero */
-.hero { padding: 2.5rem 0 1.5rem; display: grid; gap: 2rem; }
-@media (min-width: 900px) { .hero { padding-top: 3.5rem; } .hero > div { max-width: 40rem; } }
+.hero { padding: 1.5rem 0 1.5rem; text-align: center; }
+.hero > div:not(.horizon) { max-width: 44rem; margin-inline: auto; }
+.hero .search { text-align: left; }
+.hero .stats { justify-content: center; }
+.hero p.lead { margin-inline: auto; }
+@media (min-width: 900px) { .hero { padding-top: 2.5rem; } }
+
+/* Horizon art: text sized so its widest line fills the column, never wider. */
+.horizon { margin: 0 auto 1.75rem; }
+.horizon-view { container-type: inline-size; }
+.horizon-view.narrow { display: none; }
+@media (max-width: 639px) { .horizon-view.wide { display: none; } .horizon-view.narrow { display: block; } }
+.horizon pre { margin: 0; overflow: hidden; text-align: left; font: 400 calc(100cqi / var(--cols) / 0.62)/1.15 var(--font-mono); color: color-mix(in oklch, var(--muted-foreground) 45%, transparent); user-select: none; }
+.horizon .s { color: color-mix(in oklch, var(--muted-foreground) 60%, transparent); }
+.horizon .l { color: var(--muted-foreground); }
+.horizon pre .lit { color: var(--brand); font-weight: 700; }
+.horizon .core { color: var(--brand); }
+.horizon .u { color: var(--brand); font-weight: 700; }
+.horizon-lanes { display: flex; font: 0.8rem var(--font-mono); }
+.horizon-lanes a { flex: 1 1 0; min-width: 0; padding: 0.35rem 0.2rem; color: var(--muted-foreground); text-align: center; }
+.horizon-lanes a:hover { color: var(--foreground); }
+.horizon-lanes a.lit { color: var(--brand); }
+@media (max-width: 639px) { .horizon-lanes a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; } }
+/* One quiet pulse climbs the lit lane into the core. */
+@media (prefers-reduced-motion: no-preference) {
+  .horizon pre .lit { animation: lane-pulse 6s calc(var(--d) * 90ms) infinite; }
+}
+@keyframes lane-pulse { 0%, 30%, 100% { opacity: 0.7; } 8% { opacity: 1; } }
 .hero h1 { font: 600 clamp(1.9rem, 6vw, 3rem)/1.1 var(--font-mono); letter-spacing: -0.03em; }
 .hero p.lead { color: var(--muted-foreground); font-size: 1.05rem; margin: 0.9rem 0 1.5rem; max-width: 34em; }
 .hero-shot { border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px); overflow: hidden; background: var(--card); }
