@@ -69,13 +69,16 @@ jobs:
           git commit -q -m "Crawl $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" catalogue
 
+      # Run pnpm inside site/: corepack picks the version from the packageManager field of the folder it runs in.
       - name: Build the site
+        working-directory: site
         env:
           CATALOGUE_DIR: ${{ github.workspace }}/out
         run: |
           corepack enable
-          pnpm -C site install --frozen-lockfile
-          pnpm -C site build
+          pnpm install --frozen-lockfile
+          pnpm build
+          cd ..
           cp -r out/catalogue out/stats.json out/report.json site/dist/
           for f in compat.json removed.json; do if [ -f "out/$f" ]; then cp "out/$f" site/dist/; fi; done
 
