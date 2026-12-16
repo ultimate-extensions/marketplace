@@ -13,16 +13,19 @@ const ok = worksWithPinned(e);
 ---
 <Base title={e.name} description={e.description} image={shots[0]} type="article" path={`/e/${e.id}/`}>
   <div class="wrap">
-    <article class="ext" data-pagefind-body>
-      <header class="ext-head">
-        <p class="crumbs"><a href="/browse/">Browse</a> / <a href={`/c/${e.category}/`}>{categoryLabel(e.category)}</a></p>
+    <article class="ext">
+      <header class="ext-head" data-pagefind-body>
+        <span hidden data-pagefind-meta={`description:${e.description}`}></span>
+        <span hidden data-pagefind-meta={`author:${e.author.login}`}></span>
+        {shots[0] && <span hidden data-pagefind-meta={`image:${shots[0]}`}></span>}
+        <p class="crumbs" data-pagefind-ignore><a href="/browse/">Browse</a> / <a href={`/c/${e.category}/`}>{categoryLabel(e.category)}</a></p>
         <h1 data-pagefind-meta="title">{e.name}</h1>
         <p>{e.description}</p>
-        <div class="tags">
+        <div class="tags" data-pagefind-ignore>
           <a href={e.author.url}>by {e.author.login}</a>
           <span>v{e.latest}</span>
           <span>↓ {fmtCount(dl)}</span>
-          <a href={`/c/${e.category}/`} data-pagefind-filter="category">{categoryLabel(e.category)}</a>
+          <a href={`/c/${e.category}/`}>{categoryLabel(e.category)}</a>
         </div>
       </header>
 
@@ -32,7 +35,7 @@ const ok = worksWithPinned(e);
         </div>
       )}
 
-      <aside class="side">
+      <aside class="side" data-pagefind-ignore>
         <section class="panel install" aria-labelledby="install">
           <h2 id="install">Install</h2>
           <ol>
@@ -77,7 +80,7 @@ const ok = worksWithPinned(e);
         <a class="report" href={reportUrl(e.id)}>Report this extension</a>
       </aside>
 
-      <div class="ext-body">
+      <div class="ext-body" data-pagefind-body>
         {readme ? <div class="readme-box"><h2>README</h2><div class="prose" set:html={readme} /></div>
           : <p class="muted">The README did not load. <a class="report" href={`https://github.com/${e.repo}/tree/${v.tag}/${e.path}`}>Read it on GitHub.</a></p>}
       </div>
