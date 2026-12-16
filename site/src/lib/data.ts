@@ -156,11 +156,14 @@ export async function renderReadme(e: Extension): Promise<string | null> {
     try { return new URL(u, root).href; } catch { return ''; }
   };
   const html = await marked.parse(md, { gfm: true });
+  const shots = new Set(e.screenshots ?? []);
   return sanitizeHtml(html as string, {
     allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'h1', 'h2', 'del', 'details', 'summary']),
     allowedAttributes: { a: ['href', 'title'], img: ['src', 'alt', 'title'], code: ['class'], th: ['align'], td: ['align'] },
     allowedSchemes: ['https', 'http', 'mailto'],
     allowProtocolRelative: false,
+    // The page shows the screenshots above the README: drop a README image that repeats one of them.
+    exclusiveFilter: (frame) => frame.tag === 'img' && shots.has(frame.attribs.src ?? ''),
     transformTags: {
       img: (tag, attribs) => ({ tagName: 'img', attribs: { ...attribs, src: abs(attribs.src ?? '', base), loading: 'lazy' } }),
       a: (tag, attribs) => {
