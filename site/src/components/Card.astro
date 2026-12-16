@@ -3,6 +3,9 @@ import { badgeOf, downloads, installs, fmtCount, type Extension } from '../lib/d
 const { e } = Astro.props as { e: Extension };
 const shot = e.screenshots?.[0];
 const badge = badgeOf(e);
+const dl = downloads(e.id);
+// One labelled count: installs when the counter has them, else GitHub downloads.
+const inst = installs(e.id);
 ---
 <a class="card" href={`/e/${e.id}/`}>
   <div class="card-img">
@@ -13,8 +16,7 @@ const badge = badgeOf(e);
     <p class="card-desc">{e.description}</p>
     <div class="card-meta">
       <span>by {e.author.login}</span>
-      {installs(e.id) != null && <span title="Installs counted from Market users who opted in">⬇ {fmtCount(installs(e.id)!)} install{installs(e.id) === 1 ? '' : 's'}</span>}
-      <span title="Downloads from GitHub. Bots and CI count too.">↓ {fmtCount(downloads(e.id))}</span>
+      <span class="count" title={`${dl} download${dl === 1 ? '' : 's'} from GitHub. Bots and CI count too.${inst != null ? ` ${inst} install${inst === 1 ? '' : 's'} from Market users who opted in.` : ''}`}>{inst != null ? `${fmtCount(inst)} install${inst === 1 ? '' : 's'}` : `${fmtCount(dl)} download${dl === 1 ? '' : 's'}`}</span>
     </div>
   </div>
   <div class={`card-foot ${badge.tone}`}>{badge.label}</div>
