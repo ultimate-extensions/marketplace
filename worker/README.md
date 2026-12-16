@@ -46,3 +46,7 @@ npx --yes wrangler@4.170.0 dev --local --port 8799
    ```
 
 The first deploy runs the `v1` migration. It creates the `Counter` class with SQLite storage.
+
+## Live
+
+The Worker runs at `https://ultimate-extensions-installs.maros-pekarik.workers.dev` on Maros's account, on the free plan. It was deployed on 2026-12-16 from the bundle of `wrangler deploy --dry-run`. A deploy with the steps above replaces it. The data stays, because the class and the object name stay the same.
