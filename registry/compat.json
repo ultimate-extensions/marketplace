@@ -1,1 +1,8 @@
-{"levels":[{"level":1,"from":"v2026.12.0"}],"pinned":"v2026.12.1"}
+{
+  "levels": [
+    { "level": 1, "from": "v2026.12.0" },
+    { "level": 2, "from": "v2026.12.1" }
+  ],
+  "pinned": "v2026.12.1",
+  "main": { "level": 2, "at": "9db6a888d" }
+}
