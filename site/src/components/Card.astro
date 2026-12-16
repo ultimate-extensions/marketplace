@@ -1,5 +1,5 @@
 ---
-import { badgeOf, downloads, fmtCount, type Extension } from '../lib/data';
+import { badgeOf, downloads, installs, fmtCount, type Extension } from '../lib/data';
 const { e } = Astro.props as { e: Extension };
 const shot = e.screenshots?.[0];
 const badge = badgeOf(e);
@@ -13,7 +13,8 @@ const badge = badgeOf(e);
     <p class="card-desc">{e.description}</p>
     <div class="card-meta">
       <span>by {e.author.login}</span>
-      <span title="Downloads">↓ {fmtCount(downloads(e.id))}</span>
+      {installs(e.id) != null && <span title="Installs counted from Market users who opted in">⬇ {fmtCount(installs(e.id)!)} installs</span>}
+      <span title="Downloads from GitHub. Bots and CI count too.">↓ {fmtCount(downloads(e.id))}</span>
     </div>
   </div>
   <div class={`card-foot ${badge.tone}`}>{badge.label}</div>

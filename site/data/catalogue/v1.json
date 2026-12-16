@@ -116,7 +116,8 @@
           "sha256": "9cf3a917dc78805b8d78b5a936c790dd15b8a86721528eec612d66ec8e84b396",
           "size": 545310,
           "publishedAt": "2026-12-16T13:36:18Z",
-          "checkedAgainst": "v2026.12.1"
+          "checkedAgainst": "v2026.12.1",
+          "attested": true
         }
       ]
     },

@@ -6,7 +6,7 @@ import sanitizeHtml from 'sanitize-html';
 
 export type Version = {
   version: string; tag: string; sdk: string; url: string; sha256: string;
-  size: number; publishedAt: string; checkedAgainst: string;
+  size: number; publishedAt: string; checkedAgainst: string; attested?: boolean;
 };
 export type Extension = {
   id: string; name: string; description: string; category: string;
@@ -17,7 +17,7 @@ export type Extension = {
 };
 export type Compat = { levels: { level: number; from: string }[]; pinned: string };
 type Catalogue = { schema: number; generatedAt: string; compat: Compat; extensions: Extension[] };
-type Stats = { generatedAt: string; extensions: Record<string, { downloads: number; versions: Record<string, number> }> };
+type Stats = { generatedAt: string; extensions: Record<string, { downloads: number; versions: Record<string, number>; installs?: number; installs30d?: number }> };
 
 // Scripts run from site/, so the fixtures sit in ./data.
 const dir = resolve(process.env.CATALOGUE_DIR ?? 'data');
@@ -63,13 +63,28 @@ export const categories: { id: string; label: string; blurb: string }[] = [
 export const categoryLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
 
 export const downloads = (id: string) => stats.extensions[id]?.downloads ?? 0;
+/** Install counts exist only when the counter answered and the id has an install. */
+export const installs = (id: string): number | undefined => stats.extensions[id]?.installs;
+export const installs30d = (id: string): number | undefined => stats.extensions[id]?.installs30d;
+
+// ---- Block list and removals (optional files: missing means none) ----
+export type Block = { type: 'id' | 'repo' | 'owner'; value: string; reason: string; note: string; issue?: string; blockedAt: string };
+export type Removal = { id: string; repo: string; version: string; reason: string; redSince: string; removedAt: string };
+const readList = <T,>(name: string, key: string): T[] => {
+  try { return read(name)[key] ?? []; } catch { return []; }
+};
+export const blocked = readList<Block>('blocked.json', 'blocked');
+export const removed = readList<Removal>('removed.json', 'removed');
 /** Every extension with a page, hidden ones included. */
 export const everything = catalogue.extensions;
 export const isHidden = (id: string) => compatOf(id)?.hidden === true;
 /** Extensions shown in lists, counts and search. Hidden ones keep only their page. */
 export const all = everything.filter((e) => !isHidden(e.id));
+// Installs first, then downloads.
+const byUse = (a: Extension, b: Extension) =>
+  (installs(b.id) ?? -1) - (installs(a.id) ?? -1) || downloads(b.id) - downloads(a.id) || a.id.localeCompare(b.id);
 const by = (key: (e: Extension) => number) => [...all].sort((a, b) => key(b) - key(a) || a.id.localeCompare(b.id));
-export const popular = by((e) => downloads(e.id));
+export const popular = [...all].sort(byUse);
 export const newest = by((e) => Date.parse(e.createdAt));
 export const updated = by((e) => Date.parse(e.updatedAt));
 export const inCategory = (id: string) => popular.filter((e) => e.category === id);
@@ -188,4 +203,6 @@ export const badgeOf = (e: Extension): Badge => {
   if (c?.state === 'broken-release') return { tone: 'bad', label: 'Broken on latest' };
   return worksWithPinned(e) ? { tone: 'ok', label: `Works with ${pinnedShort}` } : { tone: 'warn', label: `Not checked for ${pinnedShort}` };
 };
+export const attestUrl = (repo: string) => `https://github.com/${repo}/attestations`;
+export const TAKEDOWN_URL = `${REPO_URL}/issues/new?template=takedown.yml`;
 export const migrationUrl = (level: number) => `${REPO_URL}/blob/main/docs/changes/${level}.md`;

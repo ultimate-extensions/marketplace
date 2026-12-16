@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import { REPO_URL, reportUrl } from '../lib/data';
+import { TAKEDOWN_URL, blocked, removed, reportUrl } from '../lib/data';
 ---
-<Base title="Policy" description="Listings are automated and not reviewed. How to report an extension, how we remove one and what this site stores.">
+<Base title="Policy" description="Listings are automated and not reviewed. How to report an extension, how we remove one, and what this site and the install counter store.">
   <div class="wrap page">
     <div class="prose">
       <p class="crumbs">Policy</p>
@@ -13,21 +13,60 @@ import { REPO_URL, reportUrl } from '../lib/data';
       <p>A robot lists each extension from GitHub. No person reads the code. The checks make sure the archive is safe to unpack and has the right files. They do not prove that the code is safe.</p>
       <p>An extension can read your files, run commands and use your secrets. The permissions on each page are the author's own words. Ultimate does not enforce them. Read the source before you install. Install only what you trust.</p>
 
-      <h2>Report an extension</h2>
-      <p>Open an issue with the <a href={reportUrl('')}>report form</a>. Give the extension id, pick a reason (malware, broken, license or other) and add details. Each extension page has a "Report this extension" link that fills the id for you.</p>
+      <h2 id="report">Report an extension</h2>
+      <p>Use the <a href={TAKEDOWN_URL}>takedown form</a> for malware, a license problem, a policy breach or a request by the author. Use the <a href={reportUrl('')}>report form</a> for other problems, such as a broken extension. Each extension page has a "Report this extension" link that fills the id for you.</p>
       <p>We aim to answer within 48 hours.</p>
 
-      <h2>Takedown</h2>
+      <h2 id="takedown">Takedown</h2>
       <ul>
         <li>We block malware at once. We investigate after.</li>
         <li>For other reports, we check the report and ask the author. We then block the release, the id, the repo or the owner when needed.</li>
-        <li>The block list is <a href={`${REPO_URL}/blob/main/registry/blocked.json`}><code>registry/blocked.json</code></a>. The crawler reads it on each run. A blocked extension leaves the catalogue on the next run.</li>
+        <li>The block list is public: <a href="/blocked.json"><code>/blocked.json</code></a>. It gives a reason for each block. The crawler reads it on each run. A blocked extension leaves the catalogue on the next run.</li>
+        <li>An extension that nobody fixes leaves the catalogue after 90 days. These removals are public: <a href="/removed.json"><code>/removed.json</code></a>.</li>
+        <li>The Market warns you when an installed extension is blocked. It does not delete the extension.</li>
         <li>Blocking does not remove code from GitHub or from computers that already installed it. Uninstall it yourself.</li>
       </ul>
 
-      <h2>Privacy</h2>
+      <h3>Blocked now</h3>
+      {blocked.length === 0 ? <p class="muted">Nothing is blocked.</p> : (
+        <ul class="ledger">
+          {blocked.map((b) => (
+            <li>
+              <div><code>{b.value}</code> <span class="muted">({b.type})</span> <b class="bad-text">{b.reason}</b></div>
+              <p>{b.note}</p>
+              <p class="muted">Blocked {b.blockedAt}.{b.issue && <> <a href={b.issue}>Issue</a>.</>}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h3>Removed as unmaintained</h3>
+      {removed.length === 0 ? <p class="muted">Nothing is removed.</p> : (
+        <ul class="ledger">
+          {removed.map((r) => (
+            <li>
+              <div><code>{r.id}</code> <span class="muted">{r.version}</span> <b>{r.reason}</b></div>
+              <p class="muted">Broken since {r.redSince.slice(0, 10)}. Removed {r.removedAt.slice(0, 10)}. Source: {r.repo}.</p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h2 id="privacy">Privacy</h2>
       <p>This site sets no cookies. It has no tracking and no analytics. The only thing it stores is your theme choice, in your browser, on your device. It never leaves your device.</p>
       <p>Screenshots and the install archives load from GitHub. GitHub sees those requests.</p>
+
+      <h3 id="install-counter">Install counter in the Market</h3>
+      <p>The Market in Ultimate can count installs. It is off until you say yes once. If you say no, it sends nothing.</p>
+      <ul>
+        <li><b>What it sends:</b> the extension id, the version, a random install id and the event (<code>install</code> or <code>update</code>). Nothing else. It sends no project data, no user data, no host name and no Ultimate version.</li>
+        <li><b>The install id:</b> a random number, made once for your Ultimate home. It is not tied to you, your computer or your account.</li>
+        <li><b>Where it goes:</b> to a Worker on Cloudflare at <code>https://ultimate-extensions-installs.maros-pekarik.workers.dev</code>.</li>
+        <li><b>What it stores:</b> the id, version, install id, event and the day. It never stores your IP address. To limit abuse, it keeps a hash of the address in memory for one hour at most.</li>
+        <li><b>What the site shows:</b> the number of different install ids per extension. Only users who said yes are in it. Downloads from GitHub also count bots and CI, so we show both numbers.</li>
+      </ul>
+      <p>To turn it off, set this in <code>~/.ultimate/settings.json</code>, or use the switch in the Market:</p>
+      <pre class="cmd">{`"marketplace": { "countInstalls": false }`}</pre>
     </div>
   </div>
 </Base>

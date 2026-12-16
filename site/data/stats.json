@@ -17,7 +17,9 @@
       "downloads": 0,
       "versions": {
         "1.0.0": 0
-      }
+      },
+      "installs": 12,
+      "installs30d": 5
     },
     "ephemeral": {
       "downloads": 0,
@@ -41,7 +43,9 @@
       "downloads": 0,
       "versions": {
         "1.0.0": 0
-      }
+      },
+      "installs": 3,
+      "installs30d": 3
     },
     "project-rail": {
       "downloads": 0,
@@ -83,7 +87,9 @@
       "downloads": 0,
       "versions": {
         "1.0.0": 0
-      }
+      },
+      "installs": 41,
+      "installs30d": 9
     },
     "text-size": {
       "downloads": 0,
