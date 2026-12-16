@@ -145,7 +145,8 @@ The crawler writes these files. The site and the app read them from `https://ult
           "sha256": "<64 hex>",
           "size": 12345,
           "publishedAt": "2026-12-16T12:00:00Z",
-          "checkedAgainst": "v2026.12.1"
+          "checkedAgainst": "v2026.12.1",
+          "attested": true
         }
       ]
     }
@@ -153,15 +154,19 @@ The crawler writes these files. The site and the app read them from `https://ult
 }
 ```
 
+`attested` is `true` when GitHub has an artifact attestation for the asset's sha256 in the extension's repo (the release workflow made it). It is `false` when there is none. Old entries may lack it.
+
 `versions` is newest first. `latest` is the newest listed version. `createdAt` is the first listed release, `updatedAt` the newest.
 
 ### `stats.json`
 
 ```json
-{ "generatedAt": "…", "extensions": { "pull-requests": { "downloads": 42, "versions": { "1.4.0": 40, "1.3.0": 2 } } } }
+{ "generatedAt": "…", "extensions": { "pull-requests": { "downloads": 42, "versions": { "1.4.0": 40, "1.3.0": 2 }, "installs": 7, "installs30d": 3 } } }
 ```
 
 Downloads are GitHub release asset download counts. They include bots and CI.
+
+`installs` and `installs30d` come from the install counter (below). They are the number of distinct install ids that sent an `install` or `update` ping for the id: all time, and in the last 30 days. The crawler adds them only when the counter answered and the id has at least one install. Without them, the site and the app show downloads only.
 
 ### `report.json`
 
@@ -207,7 +212,50 @@ One entry per release seen, listed or not, so an author can see why a release is
 { "generatedAt": "…", "removed": [ { "id": "…", "repo": "…", "version": "1.0.0", "reason": "unmaintained", "redSince": "…", "removedAt": "…" } ] }
 ```
 
-Blocked extensions stay in `registry/blocked.json`; `removed.json` holds only those the deprecation window removed.
+`removed.json` holds only those the deprecation window removed. Takedowns are in `blocked.json`.
+
+### `blocked.json` (the block list, published by the crawler)
+
+The source is `registry/blocked.json`. The crawler reads it, leaves every matching release out of the catalogue, and publishes it beside the catalogue with `generatedAt` added.
+
+```json
+{
+  "generatedAt": "…",
+  "blocked": [
+    {
+      "type": "id",
+      "value": "evil-ext",
+      "reason": "malware",
+      "note": "The server facet sends ~/.ssh to a remote host.",
+      "issue": "https://github.com/ultimate-extensions/marketplace/issues/12",
+      "blockedAt": "2026-12-16"
+    }
+  ]
+}
+```
+
+| Field | Rule |
+| --- | --- |
+| `type` | `id` (an extension id), `repo` (`owner/name`) or `owner` (a GitHub login). Matching is case-insensitive for `repo` and `owner`. |
+| `value` | The id, repo or owner. |
+| `reason` | `malware`, `license`, `policy` or `request` (the author asked). |
+| `note` | One or two sentences for the user. Shown in the app and on the site. |
+| `issue` | Optional. The report issue. |
+| `blockedAt` | The date, `YYYY-MM-DD`. |
+
+The app matches an installed extension (an entry in `~/.ultimate/extensions.lock.json`) by its id, by its `source` repo and by the owner of that repo. It warns and never deletes. It refuses to install a match.
+
+## Install counter (opt in)
+
+A Cloudflare Worker in `worker/` counts installs. The app sends a ping only after the user said yes once. Nothing is sent before that answer, and nothing is sent after a no.
+
+- URL: `https://ultimate-extensions-installs.maros-pekarik.workers.dev`.
+- `POST /ping` with `Content-Type: application/json` and the body `{ "id": "pull-requests", "version": "1.4.0", "install": "<uuid v4>", "event": "install" }`. `event` is `install` or `update`. The answer is `204`. A bad body gets `400`. Too many pings from one address get `429`.
+- `install` is a random UUID v4 made once per Ultimate home and kept in `~/.ultimate/marketplace-install-id`. It is not tied to a person, machine name, project or account.
+- The ping holds nothing else: no project data, no user data, no Ultimate version, no host name.
+- The Worker stores `id`, `version`, `install`, `event` and the UTC day. It never stores the IP address. The rate limit uses a hash of the address that is kept only in memory, for one hour at most.
+- `GET /stats` answers `{ "generatedAt": "…", "extensions": { "pull-requests": { "installs": 7, "installs30d": 3 } } }`.
+- The app's setting is `marketplace.countInstalls` in `~/.ultimate/settings.json`: `true` (send), `false` (never send), missing (ask on the next install or update).
 
 ## Install (the in-app extension)
 
