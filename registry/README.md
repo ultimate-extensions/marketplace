@@ -35,6 +35,7 @@ pnpm check
 - `schema/ultimate.schema.json` is the JSON Schema of `ultimate.json`.
 - `src/manifest.ts` validates a manifest and parses `sdk` ranges.
 - `src/compat.ts` maps an Ultimate tag to an API level.
+- `src/surface.ts` lists the exports that a new Ultimate removed from the public surface. Run `node registry/src/surface.ts <old clone> <new clone>`. `docs/changes/README.md` tells how to add a level.
 - `compat.json` holds the levels and the pinned tag. Raise a level when Ultimate breaks outside extensions.
 - `blocked.json` lists blocked repos, owners and ids.
 - `builtins.json` lists the built-in extension names. Make it again with `node registry/src/builtins.ts <ultimate clone>` when `pinned` changes.
