@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { all, categoryLabel, downloads, explainPermission, fmtCount, fmtDate, fmtSize, pinnedShort, renderReadme, reportUrl, worksWith, worksWithPinned, catalogue } from '../../lib/data';
-export function getStaticPaths() { return all.map((e) => ({ params: { id: e.id }, props: { e } })); }
+import { everything, badgeOf, compatFile, compatOf, isHidden, migrationUrl, categoryLabel, downloads, explainPermission, fmtCount, fmtDate, fmtSize, pinnedShort, shortTag, catalogue, renderReadme, reportUrl, worksWith } from '../../lib/data';
+export function getStaticPaths() { return everything.map((e) => ({ params: { id: e.id }, props: { e } })); }
 const { e } = Astro.props;
 const v = e.versions[0];
 const readme = await renderReadme(e);
@@ -9,12 +9,20 @@ const shots = e.screenshots ?? [];
 const perms = (e.permissions ?? []).map(explainPermission);
 const dl = downloads(e.id);
 const manual = `curl -L -o ${e.id}.tar.gz ${v.url}\ntar -xzf ${e.id}.tar.gz -C ~/.ultimate/extensions/`;
-const ok = worksWithPinned(e);
+const badge = badgeOf(e);
+const c = compatOf(e.id);
+const hidden = isHidden(e.id);
+const broken = c && c.state !== 'works' ? c : null;
+const bad = c?.state === 'broken-release';
+const level = bad ? compatFile?.release.level : compatFile?.main.level;
+const output = bad ? c?.release.output : c?.main.output;
+const since = c?.redSince?.slice(0, 10);
+const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned);
 ---
 <Base title={e.name} description={e.description} image={shots[0]} type="article" path={`/e/${e.id}/`}>
   <div class="wrap">
     <article class="ext">
-      <header class="ext-head" data-pagefind-body>
+      <header class="ext-head" {...(hidden ? {} : { 'data-pagefind-body': '' })}>
         <span hidden data-pagefind-meta={`description:${e.description}`}></span>
         <span hidden data-pagefind-meta={`author:${e.author.login}`}></span>
         {shots[0] && <span hidden data-pagefind-meta={`image:${shots[0]}`}></span>}
@@ -22,11 +30,31 @@ const ok = worksWithPinned(e);
         <h1 data-pagefind-meta="title">{e.name}</h1>
         <p>{e.description}</p>
         <div class="tags" data-pagefind-ignore>
+          <span class={`${badge.tone}-text`}>{badge.label}</span>
           <a href={e.author.url}>by {e.author.login}</a>
           <span>v{e.latest}</span>
           <span>↓ {fmtCount(dl)}</span>
           <a href={`/c/${e.category}/`}>{categoryLabel(e.category)}</a>
         </div>
+      {(hidden || broken) && (
+        <div class="compat-wrap" style="margin-top:1.2rem" data-pagefind-ignore>
+          {hidden && <div class="callout bad compat"><p style="color:var(--foreground)">Hidden from search: broken on the latest Ultimate for 30 days. It is removed after 90 days unless the author releases a fix.</p></div>}
+          {broken && (
+            <div class={`callout compat ${bad ? 'bad' : 'warn'}`}>
+              <h2 class={bad ? 'bad' : 'warn'}>{badge.label}{since && bad ? ` since ${since}` : ''}</h2>
+              <p>{bad
+                ? `This version does not work on the latest Ultimate (${latestShort}). Update the extension or wait for the author to fix it.`
+                : `This version still works on the latest Ultimate (${latestShort}). It breaks on main, so it will break in the next release.`}</p>
+              <div class="links">
+                {broken.issue && <a href={broken.issue.url}>Author's open issue #{broken.issue.number}</a>}
+                {level != null && <a href={migrationUrl(level)}>Migration note for level {level}</a>}
+              </div>
+              {output && <details><summary>Error output</summary><pre>{output}</pre></details>}
+            </div>
+          )}
+        </div>
+      )}
+
       </header>
 
       {shots.length > 0 && (
@@ -51,7 +79,7 @@ const ok = worksWithPinned(e);
           <h2>Details</h2>
           <dl class="facts">
             <dt>Version</dt><dd>{e.latest}</dd>
-            <dt>Works with</dt><dd class={ok ? 'ok-text' : 'warn-text'}>{worksWith(v.sdk)}<span class="note">API level {v.sdk}. Checked on Ultimate {pinnedShort}.</span></dd>
+            <dt>Works with</dt><dd>{worksWith(v.sdk)}<span class="note">API level {v.sdk}. {c ? `Checked on Ultimate ${latestShort} and main.` : `Checked on Ultimate ${pinnedShort}.`}</span></dd>
             <dt>Downloads</dt><dd>{dl.toLocaleString('en')}</dd>
             <dt>Author</dt><dd><a href={e.author.url}>{e.author.login}</a></dd>
             <dt>License</dt><dd>{e.license ?? 'See repo'}</dd>
@@ -80,7 +108,7 @@ const ok = worksWithPinned(e);
         <a class="report" href={reportUrl(e.id)}>Report this extension</a>
       </aside>
 
-      <div class="ext-body" data-pagefind-body>
+      <div class="ext-body" {...(hidden ? {} : { 'data-pagefind-body': '' })}>
         {readme ? <div class="readme-box"><h2>README</h2><div class="prose" set:html={readme} /></div>
           : <p class="muted">The README did not load. <a class="report" href={`https://github.com/${e.repo}/tree/${v.tag}/${e.path}`}>Read it on GitHub.</a></p>}
       </div>

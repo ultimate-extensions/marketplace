@@ -1,8 +1,8 @@
 ---
-import { downloads, fmtCount, pinnedShort, worksWithPinned, type Extension } from '../lib/data';
+import { badgeOf, downloads, fmtCount, type Extension } from '../lib/data';
 const { e } = Astro.props as { e: Extension };
 const shot = e.screenshots?.[0];
-const ok = worksWithPinned(e);
+const badge = badgeOf(e);
 ---
 <a class="card" href={`/e/${e.id}/`}>
   <div class="card-img">
@@ -16,5 +16,5 @@ const ok = worksWithPinned(e);
       <span title="Downloads">↓ {fmtCount(downloads(e.id))}</span>
     </div>
   </div>
-  <div class={`card-foot ${ok ? '' : 'warn'}`}>{ok ? `Works with ${pinnedShort}` : `Not checked for ${pinnedShort}`}</div>
+  <div class={`card-foot ${badge.tone}`}>{badge.label}</div>
 </a>

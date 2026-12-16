@@ -15,6 +15,15 @@ for (const e of cat.extensions) {
     if (!e[k]) errors.push(`${e.id}: missing ${k}`);
   if (!e.versions?.length) errors.push(`${e.id}: no versions`);
 }
+const compatPath = file('compat.json');
+if (compatPath) {
+  const compat = JSON.parse(readFileSync(compatPath));
+  if (!compat.extensions || !compat.release?.tag) errors.push('compat.json: extensions or release.tag missing');
+  for (const [id, c] of Object.entries(compat.extensions ?? {})) {
+    if (!ids.has(id)) errors.push(`compat.json: unknown id ${id}`);
+    if (!['works', 'broken-main', 'broken-release'].includes(c.state)) errors.push(`compat.json: ${id}: bad state ${c.state}`);
+  }
+}
 if (!stats.extensions) errors.push('stats.extensions missing');
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log(`catalogue ok: ${cat.extensions.length} extensions`);

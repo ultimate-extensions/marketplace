@@ -33,6 +33,23 @@ const read = (name: string) => {
 export const catalogue: Catalogue = read('v1.json');
 export const stats: Stats = read('stats.json');
 
+export type CompatState = 'works' | 'broken-main' | 'broken-release';
+export type CompatEntry = {
+  version: string; state: CompatState; checkedAt: string; redSince: string | null; hidden: boolean;
+  release: { ok: boolean; output?: string }; main: { ok: boolean; output?: string };
+  issue: { repo: string; number: number; url: string } | null;
+};
+type CompatFile = {
+  generatedAt: string; release: { tag: string; level: number }; main: { commit: string; level: number };
+  extensions: Record<string, CompatEntry>;
+};
+// The nightly check writes compat.json. Until its first run the file is missing: no entries.
+const readCompat = (): CompatFile | null => {
+  try { return read('compat.json'); } catch { return null; }
+};
+export const compatFile = readCompat();
+export const compatOf = (id: string): CompatEntry | undefined => compatFile?.extensions?.[id];
+
 export const categories: { id: string; label: string; blurb: string }[] = [
   { id: 'agents', label: 'Agents', blurb: 'Run, plan and steer agents.' },
   { id: 'code-and-reviews', label: 'Code & reviews', blurb: 'Pull requests, diffs and code review.' },
@@ -46,7 +63,11 @@ export const categories: { id: string; label: string; blurb: string }[] = [
 export const categoryLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
 
 export const downloads = (id: string) => stats.extensions[id]?.downloads ?? 0;
-export const all = catalogue.extensions;
+/** Every extension with a page, hidden ones included. */
+export const everything = catalogue.extensions;
+export const isHidden = (id: string) => compatOf(id)?.hidden === true;
+/** Extensions shown in lists, counts and search. Hidden ones keep only their page. */
+export const all = everything.filter((e) => !isHidden(e.id));
 const by = (key: (e: Extension) => number) => [...all].sort((a, b) => key(b) - key(a) || a.id.localeCompare(b.id));
 export const popular = by((e) => downloads(e.id));
 export const newest = by((e) => Date.parse(e.createdAt));
@@ -153,3 +174,15 @@ export async function renderReadme(e: Extension): Promise<string | null> {
 
 export const REPO_URL = 'https://github.com/ultimate-extensions/marketplace';
 export const reportUrl = (id: string) => `${REPO_URL}/issues/new?template=report.yml&title=${encodeURIComponent(`Report: ${id}`)}`;
+
+// ---- Badge: one state per extension ----
+export type Badge = { tone: 'ok' | 'warn' | 'bad' | 'muted'; label: string };
+export const badgeOf = (e: Extension): Badge => {
+  const c = compatOf(e.id);
+  const tag = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned);
+  if (c?.state === 'works') return { tone: 'ok', label: `Works with ${tag}` };
+  if (c?.state === 'broken-main') return { tone: 'warn', label: 'Breaks on main' };
+  if (c?.state === 'broken-release') return { tone: 'bad', label: 'Broken on latest' };
+  return worksWithPinned(e) ? { tone: 'ok', label: `Works with ${pinnedShort}` } : { tone: 'warn', label: `Not checked for ${pinnedShort}` };
+};
+export const migrationUrl = (level: number) => `${REPO_URL}/blob/main/docs/changes/${level}.md`;
