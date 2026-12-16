@@ -1,0 +1,11 @@
+{
+  "name": "ultimate-extensions-registry",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/",
+    "check": "node --check src/*.ts test/*.ts",
+    "crawl": "node src/crawl.ts",
+    "builtins": "node src/builtins.ts"
+  }
+}

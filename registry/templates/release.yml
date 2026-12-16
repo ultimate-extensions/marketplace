@@ -1,0 +1,45 @@
+# Copy this file to .github/workflows/release.yml in your extension repo.
+# Push a tag `vX.Y.Z` (one extension at the repo root) or `<id>/vX.Y.Z` (many extensions, one folder each).
+# It builds `<id>-<version>.tar.gz` and creates the GitHub release. Add the topic `ultimate-extension` to the repo.
+name: Release
+
+on:
+  push:
+    tags: ['v*', '*/v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the archive
+        id: build
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          case "$TAG" in
+            */v*) dir="${TAG%/v*}"; version="${TAG##*/v}" ;;
+            v*)   dir="."; version="${TAG#v}" ;;
+          esac
+          [ -f "$dir/ultimate.json" ] || { echo "No $dir/ultimate.json for tag $TAG"; exit 1; }
+          id=$(node -p "require('./$dir/ultimate.json').id")
+          manifest_version=$(node -p "require('./$dir/ultimate.json').version")
+          [ "$manifest_version" = "$version" ] || { echo "ultimate.json version $manifest_version differs from tag $TAG"; exit 1; }
+          if [ "$dir" != "." ] && [ "$id" != "$dir" ]; then echo "ultimate.json id $id differs from folder $dir"; exit 1; fi
+          asset="$id-$version.tar.gz"
+          tar -czf "/tmp/$asset" -C "$dir" \
+            --exclude=node_modules --exclude=.git \
+            --transform "s,^\./,$id/," --transform "s,^\.$,$id," .
+          tar -tzf "/tmp/$asset" | head -20
+          echo "asset=/tmp/$asset" >> "$GITHUB_OUTPUT"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" "${{ steps.build.outputs.asset }}" --title "$TAG" --generate-notes

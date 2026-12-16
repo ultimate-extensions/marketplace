@@ -1,0 +1,70 @@
+name: Crawl
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: crawl
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Read the pinned Ultimate tag
+        id: pin
+        run: echo "tag=$(node -p "require('./registry/compat.json').pinned")" >> "$GITHUB_OUTPUT"
+
+      - name: Check out Ultimate at the pinned tag
+        uses: actions/checkout@v4
+        with:
+          repository: HazAT/ultimate
+          ref: ${{ steps.pin.outputs.tag }}
+          path: ultimate
+
+      - name: Install Ultimate
+        working-directory: ultimate
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+
+      - name: Restore the earlier output (reuse cache)
+        run: |
+          mkdir -p out
+          if git ls-remote --exit-code --heads origin catalogue >/dev/null 2>&1; then
+            git fetch --depth=1 origin catalogue
+            git archive FETCH_HEAD | tar -x -C out
+          fi
+
+      - name: Crawl
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ULTIMATE_CLONE: ${{ github.workspace }}/ultimate
+        run: node registry/src/crawl.ts out
+
+      - name: Publish to the catalogue branch
+        working-directory: out
+        run: |
+          rm -rf .git
+          git init -q -b catalogue
+          git config user.name "ultimate-extensions-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Crawl $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" catalogue
+
+      # TODO: deploy `out/` to Cloudflare Pages (ultimate-extensions.pages.dev). Not part of this job yet.
