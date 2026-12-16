@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { inspectArchive } from '../src/archive.ts'
-import { type CheckFn, crawl } from '../src/crawl.ts'
+import { type CheckFn, crawl, parseBlocked } from '../src/crawl.ts'
 
 const scratch = mkdtempSync(join(tmpdir(), 'registry-test-'))
 
@@ -95,9 +95,23 @@ test('crawl: mocked GitHub gives the exact v1.json shape', async () => {
     'bob/copy': [rel('v1.0.0', '2026-12-12T00:00:00Z', [mk('hello-1.0.0.tar.gz', dup, 1)])],
   }
   let downloads = 0
+  let statsStatus = 200
+  const attestationCalls: string[] = []
   const fakeFetch = (async (url: string) => {
     const u = String(url)
     const json = (body: unknown) => new Response(JSON.stringify(body))
+    if (u.endsWith('/stats')) {
+      return statsStatus === 200
+        ? json({ extensions: { hello: { installs: 7, installs30d: 3 }, unused: { installs: 0, installs30d: 0 } } })
+        : new Response('boom', { status: statsStatus })
+    }
+    const att = /\/repos\/(.+)\/attestations\/sha256:(.+)$/.exec(u)
+    if (att) {
+      if (att[1] === 'ann/exts') attestationCalls.push(att[2])
+      if (att[2] === sha(good)) return json({ attestations: [{ bundle: {} }] })
+      if (att[2] === sha(old)) return new Response('none', { status: 404 })
+      return new Response('error', { status: 500 })
+    }
     if (u.includes('/search/repositories')) return json({ items: [repoB, fork, repoA, { ...repoA, full_name: 'z/old', archived: true }] })
     const m = /\/repos\/(.+)\/releases/.exec(u)
     if (m) return json(releases[m[1]] ?? [])
@@ -110,7 +124,7 @@ test('crawl: mocked GitHub gives the exact v1.json shape', async () => {
     return f.endsWith('/broken') ? { ok: false, output: 'type error' } : { ok: true, output: '' }
   }
   const compat = { levels: [{ level: 1, from: 'v2026.12.0' }], pinned: 'v2026.12.1' }
-  const opts = { fetch: fakeFetch, check, compat, blocked: { repos: [], owners: [], ids: [] }, builtins: ['agent'], now: new Date('2026-12-16T12:00:00.000Z') }
+  const opts = { fetch: fakeFetch, check, compat, blocked: { blocked: [] }, installsUrl: 'https://installs.test', builtins: ['agent'], now: new Date('2026-12-16T12:00:00.000Z') }
   const first = await crawl(opts)
 
   assert.deepEqual(first.catalogue, {
@@ -135,13 +149,13 @@ test('crawl: mocked GitHub gives the exact v1.json shape', async () => {
         updatedAt: '2026-12-10T00:00:00Z',
         latest: '1.0.0',
         versions: [
-          { version: '1.0.0', tag: 'hello/v1.0.0', sdk: '>=1', url: 'https://dl/hello-1.0.0.tar.gz/' + sha(good).slice(0, 6), sha256: sha(good), size: good.length, publishedAt: '2026-12-10T00:00:00Z', checkedAgainst: 'v2026.12.1' },
-          { version: '0.9.0', tag: 'hello/v0.9.0', sdk: '>=1', url: 'https://dl/hello-0.9.0.tar.gz/' + sha(old).slice(0, 6), sha256: sha(old), size: old.length, publishedAt: '2026-12-01T00:00:00Z', checkedAgainst: 'v2026.12.1' },
+          { version: '1.0.0', tag: 'hello/v1.0.0', sdk: '>=1', url: 'https://dl/hello-1.0.0.tar.gz/' + sha(good).slice(0, 6), sha256: sha(good), size: good.length, publishedAt: '2026-12-10T00:00:00Z', checkedAgainst: 'v2026.12.1', attested: true },
+          { version: '0.9.0', tag: 'hello/v0.9.0', sdk: '>=1', url: 'https://dl/hello-0.9.0.tar.gz/' + sha(old).slice(0, 6), sha256: sha(old), size: old.length, publishedAt: '2026-12-01T00:00:00Z', checkedAgainst: 'v2026.12.1', attested: false },
         ],
       },
     ],
   })
-  assert.deepEqual(first.stats, { generatedAt: '2026-12-16T12:00:00Z', extensions: { hello: { downloads: 7, versions: { '1.0.0': 5, '0.9.0': 2 } } } })
+  assert.deepEqual(first.stats, { generatedAt: '2026-12-16T12:00:00Z', extensions: { hello: { downloads: 7, versions: { '1.0.0': 5, '0.9.0': 2 }, installs: 7, installs30d: 3 } } })
 
   const status = (tag: string, repo = 'ann/exts') => first.report.releases.find((r) => r.tag === tag && r.repo === repo)!
   assert.equal(status('hello/v1.0.0').status, 'listed')
@@ -151,9 +165,42 @@ test('crawl: mocked GitHub gives the exact v1.json shape', async () => {
   assert.match(status('nightly').reasons.join(), /tag is not/)
   assert.equal(first.report.releases.some((r) => r.repo === 'eve/fork' || r.tag === 'hello/v1.1.0'), false)
 
-  // Second run reuses the report: no downloads, no checks.
+  assert.deepEqual(first.blocked, { generatedAt: '2026-12-16T12:00:00Z', blocked: [] })
+  // An attestation error leaves the field out of the report entry.
+  assert.equal('attested' in status('agent/v1.0.0'), false)
+
+  // Second run reuses the report: no downloads, no checks, no new attestation lookups.
+  // A failing counter leaves the install fields out and does not fail the crawl.
   const before = { downloads, checks: checked.length }
+  const asked = attestationCalls.filter((h) => h === sha(good) || h === sha(old)).length
+  assert.equal(asked, 2)
+  statsStatus = 500
   const second = await crawl({ ...opts, previous: first.report })
   assert.deepEqual({ downloads, checks: checked.length }, before)
+  assert.equal(attestationCalls.filter((h) => h === sha(good) || h === sha(old)).length, asked)
   assert.deepEqual(second.catalogue, first.catalogue)
+  assert.deepEqual(second.stats.extensions.hello, { downloads: 7, versions: { '1.0.0': 5, '0.9.0': 2 } })
+
+  // Block list: id, repo with other case, owner. Each names its reason.
+  const entry = (type: 'id' | 'repo' | 'owner', value: string, reason: 'malware' | 'license' | 'request') => ({ type, value, reason, note: 'n', blockedAt: '2026-12-16' })
+  const run = (...blocked: ReturnType<typeof entry>[]) => crawl({ ...opts, blocked: { blocked } })
+  const byId = await run(entry('id', 'hello', 'malware'))
+  assert.equal(byId.catalogue.extensions.length, 0)
+  assert.match(byId.report.releases.find((r) => r.tag === 'hello/v1.0.0')!.reasons.join(), /id "hello" is blocked \(malware\)/)
+  const byRepo = await run(entry('repo', 'ANN/Exts', 'license'))
+  assert.deepEqual(byRepo.catalogue.extensions.map((e) => e.repo), ['bob/copy'])
+  assert.match(byRepo.report.releases.find((r) => r.tag === 'hello/v1.0.0')!.reasons.join(), /blocked \(license\)/)
+  const byOwner = await run(entry('owner', 'ANN', 'request'))
+  assert.match(byOwner.report.releases.find((r) => r.tag === 'hello/v1.0.0')!.reasons.join(), /owner "ANN" is blocked \(request\)/)
+  assert.equal(byOwner.blocked.blocked.length, 1)
+  assert.equal(byOwner.blocked.generatedAt, '2026-12-16T12:00:00Z')
+})
+
+test('blocked.json source is validated', () => {
+  const ok = { type: 'id', value: 'x', reason: 'malware', note: 'n', blockedAt: '2026-12-16' }
+  assert.equal(parseBlocked({ blocked: [ok] }).blocked.length, 1)
+  assert.throws(() => parseBlocked({ blocked: [{ ...ok, reason: 'spam' }] }), /unknown reason "spam"/)
+  assert.throws(() => parseBlocked({ blocked: [{ ...ok, type: 'url' }] }), /unknown type/)
+  assert.throws(() => parseBlocked({ blocked: [{ ...ok, note: undefined }] }), /"note" is missing/)
+  assert.throws(() => parseBlocked({ blocked: [{ ...ok, blockedAt: undefined }] }), /"blockedAt" is missing/)
 })

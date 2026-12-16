@@ -203,12 +203,13 @@ test('crawl: a listed release stays listed after pinned changes; removed version
     const u = String(url)
     if (u.includes('/search/repositories')) return new Response(JSON.stringify({ items: [repo] }))
     if (u.includes('/releases')) return new Response(JSON.stringify(releases))
+    if (u.includes('/attestations/')) return new Response('none', { status: 404 })
     downloads++
     return new Response(blobsByUrl.get(u)!)
   }) as unknown as typeof fetch
   let checks = 0
   const check = async () => (checks++, { ok: true, output: '' })
-  const opts = { fetch: fakeFetch, check, compat: { levels: [{ level: 1, from: 'v2026.12.0' }], pinned: 'v2026.12.1' }, blocked: { repos: [], owners: [], ids: [] }, builtins: [], now: new Date('2026-12-16T12:00:00Z') }
+  const opts = { fetch: fakeFetch, check, compat: { levels: [{ level: 1, from: 'v2026.12.0' }], pinned: 'v2026.12.1' }, blocked: { blocked: [] }, builtins: [], now: new Date('2026-12-16T12:00:00Z') }
   const first = await crawl(opts)
   const checkedAgainst = (r: typeof first) => r.catalogue.extensions[0].versions.map((v) => `${v.version}@${v.checkedAgainst}`)
   assert.deepEqual(checkedAgainst(first), ['1.1.0@v2026.12.1', '1.0.0@v2026.12.1', '0.9.0@v2026.12.1'])

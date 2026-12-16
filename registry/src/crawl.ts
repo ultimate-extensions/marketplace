@@ -15,7 +15,38 @@ const exec = promisify(execFile)
 
 export type CheckResult = { ok: boolean; output: string }
 export type CheckFn = (folder: string) => Promise<CheckResult>
-export type Blocked = { repos: string[]; owners: string[]; ids: string[] }
+export const blockTypes = ['id', 'repo', 'owner'] as const
+export const blockReasons = ['malware', 'license', 'policy', 'request'] as const
+export type BlockedEntry = {
+  type: (typeof blockTypes)[number]
+  value: string
+  reason: (typeof blockReasons)[number]
+  note: string
+  issue?: string
+  blockedAt: string
+}
+export type Blocked = { blocked: BlockedEntry[] }
+
+// Validates the source file registry/blocked.json. Throws on the first problem.
+export function parseBlocked(raw: unknown): Blocked {
+  const list = (raw as { blocked?: unknown } | null)?.blocked
+  if (!Array.isArray(list)) throw new Error('blocked.json: "blocked" must be an array.')
+  list.forEach((e, i) => {
+    const at = `blocked.json entry ${i}`
+    if (!e || typeof e !== 'object') throw new Error(`${at}: must be an object.`)
+    if (!blockTypes.includes(e.type)) throw new Error(`${at}: unknown type ${JSON.stringify(e.type)} (use ${blockTypes.join(', ')}).`)
+    if (!blockReasons.includes(e.reason)) throw new Error(`${at}: unknown reason ${JSON.stringify(e.reason)} (use ${blockReasons.join(', ')}).`)
+    for (const key of ['value', 'note', 'blockedAt']) if (typeof e[key] !== 'string' || !e[key].trim()) throw new Error(`${at}: "${key}" is missing.`)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.blockedAt)) throw new Error(`${at}: blockedAt must be YYYY-MM-DD.`)
+    if (e.issue !== undefined && typeof e.issue !== 'string') throw new Error(`${at}: issue must be a string.`)
+  })
+  return { blocked: list as BlockedEntry[] }
+}
+
+function blockedBy(blocked: Blocked, kind: BlockedEntry['type'], value: string): BlockedEntry | undefined {
+  const v = kind === 'id' ? value : value.toLowerCase()
+  return blocked.blocked.find((e) => e.type === kind && (kind === 'id' ? e.value : e.value.toLowerCase()) === v)
+}
 
 export type ReportEntry = {
   repo: string
@@ -31,6 +62,7 @@ export type ReportEntry = {
   checkReasons?: string[]
   size?: number
   manifest?: Manifest
+  attested?: boolean
 }
 
 export type Options = {
@@ -44,6 +76,8 @@ export type Options = {
   removed?: { removed: { id: string; repo: string; version: string }[] }
   now?: Date
   token?: string
+  // Base URL of the install counter. Empty or missing turns install counts off.
+  installsUrl?: string
 }
 
 type Repo = { full_name: string; fork: boolean; archived: boolean; owner: { login: string }; license?: { spdx_id?: string } | null }
@@ -88,6 +122,42 @@ async function pages<T>(opts: Options, path: string, pick: (body: any) => T[]): 
     if (items.length < 100) break
   }
   return all
+}
+
+// true: GitHub holds an attestation for the sha256. false: none (404). undefined: unknown (any other error).
+async function attestation(opts: Options, repo: string, sha256: string): Promise<boolean | undefined> {
+  try {
+    const response = await opts.fetch(`https://api.github.com/repos/${repo}/attestations/sha256:${sha256}`, {
+      headers: {
+        accept: 'application/vnd.github+json',
+        'x-github-api-version': '2022-11-28',
+        ...(opts.token ? { authorization: `Bearer ${opts.token}` } : {}),
+      },
+    })
+    if (response.status === 404) return false
+    if (!response.ok) return undefined
+    const body = (await response.json()) as { attestations?: unknown[] }
+    return Array.isArray(body.attestations) && body.attestations.length > 0
+  } catch {
+    return undefined
+  }
+}
+
+// Install counts from the counter. Any error gives an empty map and one log line.
+async function installCounts(opts: Options): Promise<Record<string, { installs: number; installs30d: number }>> {
+  if (!opts.installsUrl) return {}
+  try {
+    const response = await opts.fetch(`${opts.installsUrl.replace(/\/$/, '')}/stats`, { signal: AbortSignal.timeout(10_000) })
+    if (!response.ok) throw new Error(`status ${response.status}`)
+    const body = (await response.json()) as { extensions?: Record<string, { installs?: number; installs30d?: number }> }
+    const out: Record<string, { installs: number; installs30d: number }> = {}
+    for (const [id, c] of Object.entries(body.extensions ?? {}))
+      if (typeof c?.installs === 'number' && c.installs >= 1) out[id] = { installs: c.installs, installs30d: typeof c.installs30d === 'number' ? c.installs30d : 0 }
+    return out
+  } catch (error) {
+    console.log(`Install counts left out: ${(error as Error).message}`)
+    return {}
+  }
 }
 
 type Checked = { reasons: string[]; sha256: string; size: number; manifest?: Manifest }
@@ -198,8 +268,9 @@ export async function crawl(opts: Options) {
       fail(['The tag is not vX.Y.Z or <id>/vX.Y.Z.'])
       continue
     }
-    if (opts.blocked.repos.includes(repo.full_name) || opts.blocked.owners.includes(repo.owner.login)) {
-      fail(['The repo or its owner is in blocked.json.'])
+    const hit = blockedBy(opts.blocked, 'repo', repo.full_name) ?? blockedBy(opts.blocked, 'owner', repo.owner.login)
+    if (hit) {
+      fail([`The ${hit.type} "${hit.value}" is blocked (${hit.reason}).`])
       continue
     }
     const digest = s.asset?.digest?.replace(/^sha256:/, '') ?? ''
@@ -212,10 +283,15 @@ export async function crawl(opts: Options) {
       ? { reasons: cached.checkReasons, sha256: cached.sha256, size: cached.size ?? 0, manifest: cached.manifest }
       : await checkRelease(opts, repo.full_name, tag, s.asset, digest)
 
+    // Ask GitHub for an attestation once per release: a cached answer stays.
+    let attested = cached?.attested
+    if (attested === undefined && !checked.reasons.length && checked.sha256) attested = await attestation(opts, repo.full_name, checked.sha256)
+
     const id = checked.manifest?.id ?? s.parsed.path ?? s.asset?.name.replace(/-\d+\.\d+\.\d+\.tar\.gz$/, '') ?? ''
     const reasons = [...checked.reasons]
     if (id && opts.builtins.includes(id)) reasons.push(`The id "${id}" is a built-in extension name.`)
-    if (id && opts.blocked.ids.includes(id)) reasons.push(`The id "${id}" is in blocked.json.`)
+    const idHit = id ? blockedBy(opts.blocked, 'id', id) : undefined
+    if (idHit) reasons.push(`The id "${id}" is blocked (${idHit.reason}).`)
     const claimed = owner.get(id)
     if (id && claimed && claimed !== repo.full_name) reasons.push(`The id "${id}" is already listed by ${claimed}.`)
     const gone = opts.removed?.removed.find((r) => r.id === id && r.repo === repo.full_name)
@@ -229,6 +305,7 @@ export async function crawl(opts: Options) {
       sha256: checked.sha256,
       checkReasons: checked.reasons,
       size: checked.size,
+      ...(attested === undefined ? {} : { attested }),
       ...(checked.manifest ? { manifest: checked.manifest } : {}),
     }
     report.push(entry)
@@ -241,8 +318,9 @@ export async function crawl(opts: Options) {
   const byId = new Map<string, typeof listed>()
   for (const item of listed) byId.set(item.entry.id, [...(byId.get(item.entry.id) ?? []), item])
 
+  const counts = await installCounts(opts)
   const extensions = []
-  const stats: Record<string, { downloads: number; versions: Record<string, number> }> = {}
+  const stats: Record<string, { downloads: number; versions: Record<string, number>; installs?: number; installs30d?: number }> = {}
   for (const [id, items] of [...byId].sort(([a], [b]) => a.localeCompare(b))) {
     items.sort((a, b) => compareSemver(b.entry.version, a.entry.version))
     const latest = items[0]
@@ -278,16 +356,18 @@ export async function crawl(opts: Options) {
         size: i.entry.size!,
         publishedAt: i.seen.release.published_at ?? stamp,
         checkedAgainst: i.entry.checkedAgainst,
+        ...(i.entry.attested === undefined ? {} : { attested: i.entry.attested }),
       })),
     })
     const versions = Object.fromEntries(items.map((i) => [i.entry.version, i.seen.asset!.download_count]))
-    stats[id] = { downloads: Object.values(versions).reduce((a, b) => a + b, 0), versions }
+    stats[id] = { downloads: Object.values(versions).reduce((a, b) => a + b, 0), versions, ...(counts[id] ?? {}) }
   }
 
   return {
     catalogue: { schema: 1, generatedAt: stamp, compat: opts.compat, extensions },
     stats: { generatedAt: stamp, extensions: stats },
     report: { generatedAt: stamp, releases: report },
+    blocked: { generatedAt: stamp, blocked: opts.blocked.blocked },
   }
 }
 
@@ -302,11 +382,12 @@ if (import.meta.main) {
     fetch,
     check: makeChecker(clone),
     compat: readJson('compat.json'),
-    blocked: readJson('blocked.json'),
+    blocked: parseBlocked(readJson('blocked.json')),
     builtins: readJson('builtins.json').names,
     previous: existsSync(reportFile) ? JSON.parse(readFileSync(reportFile, 'utf8')) : undefined,
     removed: existsSync(join(out, 'removed.json')) ? JSON.parse(readFileSync(join(out, 'removed.json'), 'utf8')) : undefined,
     token: process.env.GITHUB_TOKEN,
+    installsUrl: process.env.INSTALLS_URL ?? 'https://ultimate-extensions-installs.maros-pekarik.workers.dev',
   })
   const write = (file: string, data: unknown) => {
     mkdirSync(dirname(join(out, file)), { recursive: true })
@@ -315,6 +396,7 @@ if (import.meta.main) {
   write('catalogue/v1.json', result.catalogue)
   write('stats.json', result.stats)
   write('report.json', result.report)
+  write('blocked.json', result.blocked)
   console.log(
     `Listed ${result.catalogue.extensions.length} extensions; ${result.report.releases.length} releases seen. Output: ${out}`,
   )

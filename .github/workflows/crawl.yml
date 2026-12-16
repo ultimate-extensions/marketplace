@@ -79,7 +79,7 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm build
           cd ..
-          cp -r out/catalogue out/stats.json out/report.json site/dist/
+          cp -r out/catalogue out/stats.json out/report.json out/blocked.json site/dist/
           for f in compat.json removed.json; do if [ -f "out/$f" ]; then cp "out/$f" site/dist/; fi; done
 
       # Needs the repo secrets CLOUDFLARE_API_TOKEN (Pages: Edit) and CLOUDFLARE_ACCOUNT_ID.

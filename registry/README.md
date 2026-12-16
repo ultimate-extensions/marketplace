@@ -4,11 +4,12 @@ This folder builds the catalogue for Ultimate Extensions. The contract is in [do
 
 ## What it does
 
-The crawler reads GitHub. It finds repos with the topic `ultimate-extension`. It checks each release. It writes three files (the nightly check adds `compat.json` and `removed.json`):
+The crawler reads GitHub. It finds repos with the topic `ultimate-extension`. It checks each release. It writes four files (the nightly check adds `compat.json` and `removed.json`):
 
 - `catalogue/v1.json` lists the extensions.
-- `stats.json` holds the download counts.
+- `stats.json` holds the download counts and, when known, the install counts.
 - `report.json` tells why each release is listed or rejected.
+- `blocked.json` is the block list, with `generatedAt` added.
 
 The crawler never runs extension code. It type-checks each extension with `scripts/check-extension.ts` of the pinned Ultimate.
 
@@ -21,6 +22,36 @@ GITHUB_TOKEN=$(gh auth token) ULTIMATE_CLONE=/path/to/ultimate node registry/src
 ```
 
 The crawler reads `out/report.json` first. It reuses the result for the same repo, tag, sha256 and pinned tag.
+
+## Block list
+
+`registry/blocked.json` is the source. The crawler publishes it as `blocked.json` with `generatedAt` added.
+
+```json
+{ "blocked": [ { "type": "id", "value": "evil-ext", "reason": "malware", "note": "Tell the user why.", "issue": "https://github.com/…/issues/12", "blockedAt": "2026-12-16" } ] }
+```
+
+- `type` is `id`, `repo` or `owner`. The crawler ignores case for `repo` and `owner`.
+- `reason` is `malware`, `license`, `policy` or `request`.
+- `note` and `blockedAt` (`YYYY-MM-DD`) are required. `issue` is optional.
+- The crawler rejects a release when its id, repo or owner matches. The report names the `reason`.
+- The crawler throws at start when an entry has an unknown `type` or `reason`, or lacks `note` or `blockedAt`.
+
+## Install counts
+
+The crawler reads `GET <INSTALLS_URL>/stats` with a 10 s timeout. The default is the counter Worker in `worker/`. Set `INSTALLS_URL` to an empty value to turn it off.
+
+When the counter answers, the crawler adds `installs` and `installs30d` to `stats.json` for each id with at least one install. On any error, it logs one line and leaves the fields out. The crawl never fails for this.
+
+## Attestations
+
+For each new release, the crawler asks `GET /repos/{owner}/{repo}/attestations/sha256:{sha256}`. It sets `attested` in `report.json` and on the version in `catalogue/v1.json`:
+
+- `true` when GitHub returns at least one attestation.
+- `false` on a 404.
+- Left out on any other error.
+
+The crawler asks once for each release. `templates/release.yml` makes the attestation with `actions/attest-build-provenance@v2`.
 
 ## Nightly check
 
@@ -59,7 +90,7 @@ pnpm check
 - `src/compat.ts` maps an Ultimate tag to an API level.
 - `src/surface.ts` lists the exports that a new Ultimate removed from the public surface. Run `node registry/src/surface.ts <old clone> <new clone>`. `docs/changes/README.md` tells how to add a level.
 - `compat.json` holds the levels and the pinned tag. Raise a level when Ultimate breaks outside extensions.
-- `blocked.json` lists blocked repos, owners and ids.
+- `blocked.json` is the block list source (see Block list).
 - `builtins.json` lists the built-in extension names. Make it again with `node registry/src/builtins.ts <ultimate clone>` when `pinned` changes.
 - `templates/release.yml` is the release workflow for authors. They copy it to their repo.
 - `src/nightly.ts` is the nightly check.

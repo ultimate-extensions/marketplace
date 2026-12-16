@@ -8,6 +8,8 @@ on:
     tags: ['v*', '*/v*']
 
 permissions:
+  id-token: write
+  attestations: write
   contents: write
 
 jobs:
@@ -37,6 +39,11 @@ jobs:
             --transform "s,^\./,$id/," --transform "s,^\.$,$id," .
           tar -tzf "/tmp/$asset" | head -20
           echo "asset=/tmp/$asset" >> "$GITHUB_OUTPUT"
+
+      - name: Attest the archive
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ steps.build.outputs.asset }}
 
       - name: Create the release
         env:

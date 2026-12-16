@@ -1,12 +1,14 @@
 name: Report an extension
-description: Report malware, a broken extension or a license problem.
+description: Report a broken extension or another problem. Use the takedown form for malware and license.
 title: "Report: "
 labels: ["report"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for the report. We aim to answer within 48 hours. We block malware at once.
+        Thank you for the report. We aim to answer within 48 hours.
+
+        For malware or a license problem, use the **Takedown request** form.
   - type: input
     id: extension
     attributes:
@@ -20,9 +22,7 @@ body:
     attributes:
       label: Reason
       options:
-        - malware
         - broken
-        - license
         - other
     validations:
       required: true

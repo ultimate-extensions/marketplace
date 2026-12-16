@@ -1,0 +1,49 @@
+name: Takedown request
+description: Ask us to block an extension for malware, a license problem, a policy breach or at the author's request.
+title: "Takedown: "
+labels: ["takedown"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We answer within 48 hours. We block malware at once.
+  - type: input
+    id: extension
+    attributes:
+      label: Extension id
+      description: The id from the extension page, for example `pull-requests`.
+      placeholder: pull-requests
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Repo URL
+      placeholder: https://github.com/owner/name
+    validations:
+      required: true
+  - type: dropdown
+    id: reason
+    attributes:
+      label: Reason
+      options:
+        - malware
+        - license
+        - policy
+        - request
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Say what you saw. Add links, file names and lines of code.
+    validations:
+      required: true
+  - type: checkboxes
+    id: author
+    attributes:
+      label: Author
+      options:
+        - label: I am the author
+          required: false
