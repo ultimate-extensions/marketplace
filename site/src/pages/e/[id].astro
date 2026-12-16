@@ -29,7 +29,7 @@ const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned)
         <span hidden data-pagefind-meta={`author:${e.author.login}`}></span>
         {shots[0] && <span hidden data-pagefind-meta={`image:${shots[0]}`}></span>}
         <p class="crumbs" data-pagefind-ignore><a href="/browse/">Browse</a> / <a href={`/c/${e.category}/`}>{categoryLabel(e.category)}</a></p>
-        <h1 data-pagefind-meta="title">{e.name}</h1>
+        <h1 data-pagefind-meta="title" data-pagefind-weight="10">{e.name}</h1>
         <p>{e.description}</p>
         <div class="tags" data-pagefind-ignore>
           <span class={`${badge.tone}-text`}>{badge.label}</span>

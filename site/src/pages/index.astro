@@ -4,6 +4,9 @@ import Row from '../components/Row.astro';
 import Search from '../components/Search.astro';
 import { all, authors, categories, inCategory, popular, newest, updated, pinnedShort } from '../lib/data';
 const n = all.length;
+// While every listing is new, "Recently updated" repeats "New": show it only when it differs.
+const same = (a: { id: string }[], b: { id: string }[]) => a.every((e, i) => e.id === b[i]?.id);
+const showUpdated = !same(updated.slice(0, 4), newest.slice(0, 4));
 ---
 <Base title="Ultimate Extensions" description="Find, install and publish extensions for Ultimate. A community catalogue, listed automatically from GitHub.">
   <div class="wrap">
@@ -23,7 +26,7 @@ const n = all.length;
       <>
         <Row title="Popular" items={popular.slice(0, 4)} href="/browse/" />
         <Row title="New" items={newest.slice(0, 4)} href="/browse/?sort=new" />
-        <Row title="Recently updated" items={updated.slice(0, 4)} href="/browse/?sort=updated" />
+        {showUpdated && <Row title="Recently updated" items={updated.slice(0, 4)} href="/browse/?sort=updated" />}
       </>
     )}
     <section class="section" aria-label="Categories">
