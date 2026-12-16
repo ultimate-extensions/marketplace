@@ -1,28 +1,59 @@
 ---
 ---
-<div class="search" id="search"><input class="search-fallback" type="search" placeholder="Search extensions" aria-label="Search extensions" disabled /></div>
+<div class="search" id="search" role="search">
+  <div class="search-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search extensions" aria-label="Search extensions" autocomplete="off" disabled />
+    <kbd aria-hidden="true">/</kbd>
+  </div>
+  <p class="search-status muted mono" id="q-status" aria-live="polite" hidden></p>
+  <ul class="search-results" id="q-results"></ul>
+</div>
 <script>
-  // Pagefind builds after `astro build`: it exists only in the built site.
+  type Hit = { url: string; excerpt: string; meta: Record<string, string> };
+  const input = document.querySelector<HTMLInputElement>('#q')!;
+  const list = document.querySelector<HTMLUListElement>('#q-results')!;
+  const status = document.querySelector<HTMLElement>('#q-status')!;
+  let pf: any;
+  let timer: number;
+  const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  // Pagefind returns excerpts with <mark> around hits and escapes the rest.
+  // The name and description are in the index too: show an excerpt only for README hits.
+  const excerptOf = (h: Hit) => {
+    const plain = h.excerpt.replace(/<[^>]+>/g, '').trim();
+    return plain.startsWith(h.meta.title) || (h.meta.description ?? '').includes(plain.replace(/…$/, '').slice(0, 30)) ? '' : h.excerpt;
+  };
+  const card = (h: Hit) => `
+    <li><a class="result" href="${h.url}">
+      <span class="result-img">${h.meta.image ? `<img src="${esc(h.meta.image)}" alt="" loading="lazy" />` : `<span class="initial" aria-hidden="true">${esc(h.meta.title.slice(0, 1))}</span>`}</span>
+      <span class="result-text">
+        <b>${esc(h.meta.title)}</b>
+        <span class="result-desc">${esc(h.meta.description ?? '')}</span>
+        <span class="result-excerpt">${excerptOf(h)}</span>
+        <span class="result-by mono">by ${esc(h.meta.author ?? '')}</span>
+      </span></a></li>`;
+  async function run() {
+    const q = input.value.trim();
+    if (!q) { list.innerHTML = ''; status.hidden = true; return; }
+    const res = await pf.search(q);
+    const hits: Hit[] = await Promise.all(res.results.slice(0, 8).map((r: any) => r.data()));
+    list.innerHTML = hits.map(card).join('');
+    status.hidden = false;
+    status.textContent = res.results.length ? `${res.results.length} result${res.results.length === 1 ? '' : 's'}` : `No extensions match "${q}".`;
+  }
   async function init() {
     try {
-      const url = '/pagefind/pagefind-ui.js';
-      await import(/* @vite-ignore */ url);
-      const css = document.createElement('link');
-      css.rel = 'stylesheet';
-      css.href = '/pagefind/pagefind-ui.css';
-      document.head.append(css);
-      document.querySelector('.search-fallback')?.remove();
-      // @ts-expect-error global from pagefind-ui.js
-      new PagefindUI({ element: '#search', showSubResults: false, showImages: false, resetStyles: false, translations: { placeholder: 'Search extensions' } });
+      const url = '/pagefind/pagefind.js';
+      pf = await import(/* @vite-ignore */ url);
+      await pf.options({ excerptLength: 14 });
+      input.disabled = false;
+      input.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(run, 120); });
+      input.addEventListener('keydown', (e) => { if (e.key === 'Escape') { input.value = ''; run(); } });
       document.addEventListener('keydown', (e) => {
-        if (e.key === '/' && !(e.target instanceof HTMLInputElement)) {
-          e.preventDefault();
-          document.querySelector<HTMLInputElement>('#search input')?.focus();
-        }
+        if (e.key === '/' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) { e.preventDefault(); input.focus(); }
       });
     } catch {
-      const i = document.querySelector<HTMLInputElement>('#search input');
-      if (i) i.placeholder = 'Search works in the built site';
+      input.placeholder = 'Search works in the built site';
     }
   }
   init();
