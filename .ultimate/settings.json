@@ -1,0 +1,13 @@
+{
+  "name": "Ultimate Extensions",
+  "isolates": {
+    "worktree": {
+      "setup": ["sh -ec 'if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; fi'"]
+    }
+  },
+  "lander": {
+    "checks": [
+      { "command": "sh -e .ultimate/check.sh", "timeout": 600 }
+    ]
+  }
+}
