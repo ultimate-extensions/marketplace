@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { everything, badgeOf, compatFile, compatOf, isHidden, migrationUrl, categoryLabel, downloads, explainPermission, fmtCount, fmtDate, fmtSize, pinnedShort, shortTag, catalogue, renderReadme, reportUrl, worksWith } from '../../lib/data';
+import { everything, badgeOf, compatFile, compatOf, isHidden, migrationUrl, categoryLabel, downloads, installs, installs30d, attestUrl, explainPermission, fmtCount, fmtDate, fmtSize, pinnedShort, shortTag, catalogue, renderReadme, reportUrl, worksWith } from '../../lib/data';
 export function getStaticPaths() { return everything.map((e) => ({ params: { id: e.id }, props: { e } })); }
 const { e } = Astro.props;
 const v = e.versions[0];
@@ -8,6 +8,8 @@ const readme = await renderReadme(e);
 const shots = e.screenshots ?? [];
 const perms = (e.permissions ?? []).map(explainPermission);
 const dl = downloads(e.id);
+const inst = installs(e.id);
+const inst30 = installs30d(e.id);
 const manual = `curl -L -o ${e.id}.tar.gz ${v.url}\ntar -xzf ${e.id}.tar.gz -C ~/.ultimate/extensions/`;
 const badge = badgeOf(e);
 const c = compatOf(e.id);
@@ -33,7 +35,8 @@ const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned)
           <span class={`${badge.tone}-text`}>{badge.label}</span>
           <a href={e.author.url}>by {e.author.login}</a>
           <span>v{e.latest}</span>
-          <span>↓ {fmtCount(dl)}</span>
+          {inst != null && <span title="Installs counted from Market users who opted in">⬇ {fmtCount(inst)} installs</span>}
+          <span title="Downloads from GitHub. Bots and CI count too.">↓ {fmtCount(dl)}</span>
           <a href={`/c/${e.category}/`}>{categoryLabel(e.category)}</a>
         </div>
       {(hidden || broken) && (
@@ -80,7 +83,8 @@ const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned)
           <dl class="facts">
             <dt>Version</dt><dd>{e.latest}</dd>
             <dt>Works with</dt><dd>{worksWith(v.sdk)}<span class="note">API level {v.sdk}. {c ? `Checked on Ultimate ${latestShort} and main.` : `Checked on Ultimate ${pinnedShort}.`}</span></dd>
-            <dt>Downloads</dt><dd>{dl.toLocaleString('en')}</dd>
+            {inst != null && <><dt>Installs</dt><dd>{inst.toLocaleString('en')}<span class="note">{(inst30 ?? 0).toLocaleString('en')} in 30 days. Only Market users who opted in are counted. <a href="/policy/#privacy" style="text-decoration:underline">How it works</a></span></dd></>}
+            <dt>Downloads</dt><dd>{dl.toLocaleString('en')}<span class="note">From GitHub. Bots and CI count too.</span></dd>
             <dt>Author</dt><dd><a href={e.author.url}>{e.author.login}</a></dd>
             <dt>License</dt><dd>{e.license ?? 'See repo'}</dd>
             <dt>Updated</dt><dd>{fmtDate(e.updatedAt)}</dd>
@@ -99,6 +103,7 @@ const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned)
           <a class="btn" href={v.url}>Download {e.id}-{v.version}.tar.gz</a>
           <p class="muted" style="margin:.7rem 0 .2rem;font-size:.74rem">SHA-256</p>
           <div class="hash">{v.sha256}</div>
+          {v.attested === true && <p class="muted" style="margin:.7rem 0 0;font-size:.78rem">Built by a GitHub workflow in {e.repo} (<a href={attestUrl(e.repo)} style="text-decoration:underline">attested</a>).</p>}
         </section>
         {e.versions.length > 1 && (
           <section class="panel"><h2>Versions</h2>

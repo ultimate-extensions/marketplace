@@ -237,3 +237,6 @@ pre.cmd { margin: 0; background: var(--background); border: 1px solid var(--bord
 .side, .panel, .ext > * { min-width: 0; }
 pre.cmd { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 420px) { .brand { font-size: 0.85rem; } .pill { font-size: 0.62rem; padding-inline: 0.45rem; } .site-header .wrap { gap: 0.5rem; } }
+.ledger { list-style: none; padding: 0; margin: 0.8rem 0; display: grid; gap: 0.8rem; }
+.ledger li { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.7rem 1rem; background: var(--card); }
+.ledger p { margin: 0.3rem 0 0; font-size: 0.88rem; }
