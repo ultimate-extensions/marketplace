@@ -1,0 +1,302 @@
+{
+  "generatedAt": "2026-12-17T03:30:00Z",
+  "release": {
+    "tag": "v2026.12.1",
+    "level": 2
+  },
+  "main": {
+    "commit": "9db6a888d",
+    "level": 2
+  },
+  "extensions": {
+    "acp": {
+      "version": "1.0.0",
+      "tag": "acp/v1.0.0",
+      "sha256": "58a3334c4ee0582d38244994722286f3e07fe8ac12190c491110f5e1a65b2ab8",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "agent-usage": {
+      "version": "1.0.0",
+      "tag": "agent-usage/v1.0.0",
+      "sha256": "8306d9b93f21167e0fa1bb1dd273a1b7bee33d310694b16dc2505b94ed688d4e",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "atlas": {
+      "version": "1.0.0",
+      "tag": "atlas/v1.0.0",
+      "sha256": "9cf3a917dc78805b8d78b5a936c790dd15b8a86721528eec612d66ec8e84b396",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "ephemeral": {
+      "version": "1.0.0",
+      "tag": "ephemeral/v1.0.0",
+      "sha256": "058c88e583114da582ef969bf95021011312b2dae47a3cdd79c97d816fdb2579",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "phone-bottom-bar": {
+      "version": "1.0.0",
+      "tag": "phone-bottom-bar/v1.0.0",
+      "sha256": "4cea38088ca5b27fa635d1a3f1486bbfba27a62b989d13284062fdfddd623a49",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "phone-widget": {
+      "version": "1.0.0",
+      "tag": "phone-widget/v1.0.0",
+      "sha256": "5a50cb99c2f7c47a9433a3971c0adc59f2675e4d37a8bd8d71b0476b6bed6abf",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "pr-fit": {
+      "version": "1.0.0",
+      "tag": "pr-fit/v1.0.0",
+      "sha256": "495d7f4f0d11455d2ee7a76baf0f60e71ad171007a2a0287e77e529f6eb963ad",
+      "state": "broken-main",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": false,
+        "output": "pr-fit/web.solid.tsx(12,10): error TS2305: Module '\"@/sdk/solid\"' has no exported member 'dismissMissingConversation'."
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": {
+        "repo": "marospekarik/ultimate-extensions",
+        "number": 46,
+        "url": "https://github.com/marospekarik/ultimate-extensions/issues/46"
+      }
+    },
+    "project-rail": {
+      "version": "1.0.0",
+      "tag": "project-rail/v1.0.0",
+      "sha256": "2654cd6a056076aa82d2b3e740b3c1284e6910be7738fd48e1bfe4cf343713b5",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "restart-projects": {
+      "version": "1.0.0",
+      "tag": "restart-projects/v1.0.0",
+      "sha256": "23d0b0d37606709bbc12e7ef5658a4d4e1c98d694d9ea2dae92af2a84486712a",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "runpod": {
+      "version": "1.0.0",
+      "tag": "runpod/v1.0.0",
+      "sha256": "d34752fa28d1d27e3d61dde869b6160ad9ee05e65ade51d4a9d45f78ec0dbe48",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "secret-request": {
+      "version": "1.0.0",
+      "tag": "secret-request/v1.0.0",
+      "sha256": "23843a6ee1b6d9769a580096af9d3b4b894d7ba0086309a8cebf8d1e9ffbb1c0",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "subscriptions": {
+      "version": "1.0.0",
+      "tag": "subscriptions/v1.0.0",
+      "sha256": "a6853ead96a8a08f9ad24605c3867f6ac81809ad71c9d259e814c78612ab1cc0",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "swipe-drawers": {
+      "version": "1.0.0",
+      "tag": "swipe-drawers/v1.0.0",
+      "sha256": "bce5040a80c08b9f06fac4ebbdd249dd1cc7c758066a0f2958f0db330b2055c4",
+      "state": "broken-release",
+      "release": {
+        "ok": false,
+        "output": "swipe-drawers/web.solid.tsx(12,10): error TS2305: Module '\"@/sdk/solid\"' has no exported member 'dismissMissingConversation'."
+      },
+      "main": {
+        "ok": false,
+        "output": "swipe-drawers/web.solid.tsx(12,10): error TS2305: Module '\"@/sdk/solid\"' has no exported member 'dismissMissingConversation'."
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": "2026-12-12T03:30:00Z",
+      "hidden": false,
+      "issue": {
+        "repo": "marospekarik/ultimate-extensions",
+        "number": 52,
+        "url": "https://github.com/marospekarik/ultimate-extensions/issues/52"
+      }
+    },
+    "sync": {
+      "version": "1.0.0",
+      "tag": "sync/v1.0.0",
+      "sha256": "ec2551734a95a1c02066c6cb4458a6630f44c58afc1c35f3546640d07976bd6b",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "text-size": {
+      "version": "1.0.0",
+      "tag": "text-size/v1.0.0",
+      "sha256": "5ae2298c2c2f96f0263bb15884e976a218a330424ef3f30fdf010b66b2ec0b28",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "theme-sync": {
+      "version": "1.0.0",
+      "tag": "theme-sync/v1.0.0",
+      "sha256": "2adc2d59077ae64af6db6416482108735723b7d0e8de3f6d696b1c801bbac041",
+      "state": "broken-release",
+      "release": {
+        "ok": false,
+        "output": "theme-sync/web.solid.tsx(12,10): error TS2305: Module '\"@/sdk/solid\"' has no exported member 'dismissMissingConversation'."
+      },
+      "main": {
+        "ok": false,
+        "output": "theme-sync/web.solid.tsx(12,10): error TS2305: Module '\"@/sdk/solid\"' has no exported member 'dismissMissingConversation'."
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": "2026-11-10T03:30:00Z",
+      "hidden": true,
+      "issue": {
+        "repo": "marospekarik/ultimate-extensions",
+        "number": 55,
+        "url": "https://github.com/marospekarik/ultimate-extensions/issues/55"
+      }
+    },
+    "waiting-on-you": {
+      "version": "1.0.0",
+      "tag": "waiting-on-you/v1.0.0",
+      "sha256": "4a5bdf59839cce8fc36a32c8ab54c5391981e67d9d0582b22a1e7d508077a631",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "main": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-17T03:30:00Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    }
+  }
+}
