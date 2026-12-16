@@ -1,0 +1,20 @@
+---
+import { downloads, fmtCount, pinnedShort, worksWithPinned, type Extension } from '../lib/data';
+const { e } = Astro.props as { e: Extension };
+const shot = e.screenshots?.[0];
+const ok = worksWithPinned(e);
+---
+<a class="card" href={`/e/${e.id}/`}>
+  <div class="card-img">
+    {shot ? <img src={shot} alt="" loading="lazy" width="480" height="300" /> : <span class="initial" aria-hidden="true">{e.name.slice(0, 1)}</span>}
+  </div>
+  <div class="card-body">
+    <h3 class="card-title">{e.name}</h3>
+    <p class="card-desc">{e.description}</p>
+    <div class="card-meta">
+      <span>by {e.author.login}</span>
+      <span title="Downloads">↓ {fmtCount(downloads(e.id))}</span>
+    </div>
+  </div>
+  <div class={`card-foot ${ok ? '' : 'warn'}`}>{ok ? `Works with ${pinnedShort}` : `Not checked for ${pinnedShort}`}</div>
+</a>

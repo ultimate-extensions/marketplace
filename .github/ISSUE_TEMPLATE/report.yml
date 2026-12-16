@@ -1,0 +1,35 @@
+name: Report an extension
+description: Report malware, a broken extension or a license problem.
+title: "Report: "
+labels: ["report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. We aim to answer within 48 hours. We block malware at once.
+  - type: input
+    id: extension
+    attributes:
+      label: Extension id
+      description: The id from the extension page, for example `pull-requests`.
+      placeholder: pull-requests
+    validations:
+      required: true
+  - type: dropdown
+    id: reason
+    attributes:
+      label: Reason
+      options:
+        - malware
+        - broken
+        - license
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Say what you saw. Add links, file names and steps.
+    validations:
+      required: true

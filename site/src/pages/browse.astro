@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { popular, newest, updated, categories, categoryLabel } from '../lib/data';
+---
+<Base title="Browse extensions" description="All extensions for Ultimate, in one list. Sort by downloads, date or update.">
+  <div class="wrap">
+    <div class="page-title"><h1>All extensions</h1><p>{popular.length} listed. Sorted by downloads.</p></div>
+    <div class="tags" style="margin:1rem 0" id="sorts">
+      <a href="/browse/" data-sort="popular">Popular</a><a href="/browse/?sort=new" data-sort="new">New</a><a href="/browse/?sort=updated" data-sort="updated">Recently updated</a>
+    </div>
+    <ul class="cards" id="list" style="padding-bottom:3rem">
+      {popular.map((e) => <li data-id={e.id}><Card e={e} /></li>)}
+    </ul>
+    <script is:inline define:vars={{ orders: { popular: popular.map((e) => e.id), new: newest.map((e) => e.id), updated: updated.map((e) => e.id) } }}>
+      var s = new URLSearchParams(location.search).get('sort');
+      if (!orders[s]) s = 'popular';
+      var list = document.getElementById('list');
+      var items = {};
+      [].forEach.call(list.children, function (li) { items[li.dataset.id] = li; });
+      orders[s].forEach(function (id) { list.append(items[id]); });
+      [].forEach.call(document.querySelectorAll('#sorts a'), function (a) {
+        if (a.dataset.sort === s) { a.style.color = 'var(--foreground)'; a.style.borderColor = 'var(--brand)'; }
+      });
+    </script>
+  </div>
+</Base>

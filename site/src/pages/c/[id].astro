@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { categories, inCategory } from '../../lib/data';
+export function getStaticPaths() { return categories.map((c) => ({ params: { id: c.id }, props: { c } })); }
+const { c } = Astro.props;
+const items = inCategory(c.id);
+---
+<Base title={c.label} description={`${c.blurb} Extensions for Ultimate in the category ${c.label}.`}>
+  <div class="wrap">
+    <div class="page-title">
+      <p class="crumbs"><a href="/c/">Categories</a> / {c.label}</p>
+      <h1>{c.label}</h1><p>{c.blurb} {items.length} extension{items.length === 1 ? '' : 's'}.</p>
+    </div>
+    {items.length ? <ul class="cards" style="margin:1.5rem 0 3rem">{items.map((e) => <li><Card e={e} /></li>)}</ul>
+      : <p class="empty" style="margin:1.5rem 0 3rem">No extensions here yet. <a href="/publish/" style="text-decoration:underline">Publish one.</a></p>}
+  </div>
+</Base>

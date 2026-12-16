@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import { categories, inCategory } from '../../lib/data';
+---
+<Base title="Categories" description="Extensions for Ultimate by category.">
+  <div class="wrap">
+    <div class="page-title"><h1>Categories</h1></div>
+    <div class="cat-strip" style="margin:1.5rem 0 3rem">
+      {categories.map((c) => <a href={`/c/${c.id}/`}><b>{c.label}</b><span>{inCategory(c.id).length} extensions · {c.blurb}</span></a>)}
+    </div>
+  </div>
+</Base>
