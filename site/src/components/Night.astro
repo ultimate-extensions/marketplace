@@ -16,8 +16,8 @@ const sky = stars(110);
 </div>
 <div class="night-scene"><div class="night-plate">
   <picture>
-    <source type="image/avif" srcset="/hero/night-960.avif 960w, /hero/night-1600.avif 1600w, /hero/night-2560.avif 2560w" sizes="100vw" />
-    <img src="/hero/night-1600.webp" srcset="/hero/night-960.webp 960w, /hero/night-1600.webp 1600w, /hero/night-2560.webp 2560w" sizes="100vw" width={W} height={H} alt="" fetchpriority="high" decoding="async" />
+    <source type="image/avif" srcset="/hero/night-960.avif 960w, /hero/night-1600.avif 1600w, /hero/night-2560.avif 2560w" sizes="max(100vw, 178svh)" />
+    <img src="/hero/night-1600.webp" srcset="/hero/night-960.webp 960w, /hero/night-1600.webp 1600w, /hero/night-2560.webp 2560w" sizes="max(100vw, 178svh)" width={W} height={H} alt="" fetchpriority="high" decoding="async" />
   </picture>
   <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="group" aria-label="Ultimate on a hill at night, with a candle path and an orbit of extension categories">
     <defs>
@@ -60,5 +60,4 @@ const sky = stars(110);
       ))}
     </g>
   </svg>
-  <slot />
 </div></div>

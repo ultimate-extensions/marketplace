@@ -1,39 +1,41 @@
 ---
 import Base from '../layouts/Base.astro';
-import Row from '../components/Row.astro';
-import Search from '../components/Search.astro';
+import Column from '../components/Column.astro';
 import Night from '../components/Night.astro';
 import { icons } from '../lib/icons';
 import { all, authors, categories, inCategory, popular, newest, updated, pinnedShort } from '../lib/data';
 const n = all.length;
-// While every listing is new, "Recently updated" repeats "New": show it only when it differs.
-const same = (a: { id: string }[], b: { id: string }[]) => a.every((e, i) => e.id === b[i]?.id);
-const showUpdated = !same(updated.slice(0, 4), newest.slice(0, 4));
 ---
-<Base title="Ultimate Extensions" description="Find, install and publish extensions for Ultimate. A community catalogue, listed automatically from GitHub.">
+<Base title="Ultimate Extensions" description="Find, install and publish extensions for Ultimate. A community catalogue, listed automatically from GitHub." overHero>
   <section class="hero-night">
-    <h1 class="hero-title">Extensions for Ultimate</h1>
-    <Night><div class="plate-search"><Search /></div></Night>
+    <Night />
+    <div class="hero-copy">
+      <h1>Extensions for Ultimate</h1>
+      <p class="stats">
+        <span><b>{n}</b> extension{n === 1 ? '' : 's'}</span>
+        <span><b>{authors.size}</b> author{authors.size === 1 ? '' : 's'}</span>
+        <span>works with Ultimate <b class="ok">{pinnedShort}</b></span>
+      </p>
+    </div>
   </section>
-  <div class="wrap intro">
-    <p class="lead">Find, install and publish extensions for your Ultimate. Listed automatically from GitHub. Checked against each Ultimate release.</p>
-    <p class="stats">
-      <span><b>{n}</b> extension{n === 1 ? '' : 's'}</span>
-      <span><b>{authors.size}</b> author{authors.size === 1 ? '' : 's'}</span>
-      <span>works with Ultimate <b class="ok">{pinnedShort}</b></span>
-    </p>
-  </div>
   <div class="wrap">
-    <nav class="chips" aria-label="Categories">
-      {categories.map((c) => <a href={`/c/${c.id}/`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[c.id]} />{c.label}<span>{inCategory(c.id).length}</span></a>)}
-    </nav>
+    <p class="intro-lead">Find, install and publish extensions for your Ultimate. Listed automatically from GitHub. Checked against each Ultimate release.</p>
     {n === 0 ? <p class="empty">No extensions are listed yet. <a href="/publish/">Publish the first one.</a></p> : (
-      <>
-        <Row title="Popular" items={popular.slice(0, 4)} href="/browse/" />
-        <Row title="New" items={newest.slice(0, 4)} href="/browse/?sort=new" />
-        {showUpdated && <Row title="Recently updated" items={updated.slice(0, 4)} href="/browse/?sort=updated" />}
-      </>
+      <section class="section" aria-labelledby="h-ext">
+        <h2 class="big"><a href="/browse/" id="h-ext">Extensions<span aria-hidden="true">›</span></a></h2>
+        <div class="cols">
+          <Column title="Popular" items={popular.slice(0, 5)} href="/browse/" />
+          <Column title="New" items={newest.slice(0, 5)} href="/browse/?sort=new" />
+          <Column title="Updated" items={updated.slice(0, 5)} href="/browse/?sort=updated" />
+        </div>
+      </section>
     )}
+    <section class="section" aria-labelledby="h-cats">
+      <h2 class="big"><a href="/c/" id="h-cats">Categories<span aria-hidden="true">›</span></a></h2>
+      <nav class="cat-tiles" aria-label="Categories">
+        {categories.map((c) => <a href={`/c/${c.id}/`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[c.id]} /><b>{c.label}</b><span>{inCategory(c.id).length}</span></a>)}
+      </nav>
+    </section>
     <section class="section steps" aria-labelledby="h-publish">
       <div class="section-head"><h2 id="h-publish">Publish yours</h2><a class="more" href="/publish/">How to publish →</a></div>
       <ol>
