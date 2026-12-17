@@ -2,12 +2,13 @@
 import '../styles/global.css';
 import { REPO_URL } from '../lib/data';
 import Search from '../components/Search.astro';
-interface Props { title: string; description: string; image?: string; path?: string; type?: string; overHero?: boolean }
-const { title, description, image, path = Astro.url.pathname, type = 'website', overHero = false } = Astro.props;
+interface Props { title: string; description: string; image?: string; imageAlt?: string; path?: string; type?: string; overHero?: boolean }
+const { title, description, image, imageAlt, path = Astro.url.pathname, type = 'website', overHero = false } = Astro.props;
 const site = 'https://ultimate-extensions.pages.dev';
 const url = new URL(path, site).href;
 const full = title === 'Ultimate Extensions' ? title : `${title} · Ultimate Extensions`;
-const img = image ?? `${site}/og.png`;
+const img = new URL(image ?? '/og.jpg', site).href;
+const alt = imageAlt ?? 'Ultimate Extensions, the community catalogue: a glowing violet U on a candle-lit hill at night.';
 const p = Astro.url.pathname;
 const cur = (s: string) => (s === '/' ? p === '/' : p.startsWith(s)) ? 'page' : undefined;
 const year = new Date().getFullYear();
@@ -28,7 +29,15 @@ const year = new Date().getFullYear();
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
     <meta property="og:image" content={img} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={alt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={full} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={img} />
+    <meta name="twitter:image:alt" content={alt} />
     <script is:inline>
       try {
         var t = localStorage.getItem('theme');

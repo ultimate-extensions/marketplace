@@ -20,7 +20,7 @@ const output = broken?.release.output;
 const since = c?.redSince?.slice(0, 10);
 const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned);
 ---
-<Base title={e.name} description={e.description} image={shots[0]} type="article" path={`/e/${e.id}/`}>
+<Base title={e.name} description={e.description} image={`/og/${e.id}.jpg`} imageAlt={`${e.name}: ${e.description}`} type="article" path={`/e/${e.id}/`}>
   <div class="wrap">
     <article class="ext">
       <header class="ext-head" {...(hidden ? {} : { 'data-pagefind-body': '' })}>
