@@ -1,0 +1,63 @@
+---
+// The landing night scene: a painted plate (no stars, unlit candles) with live layers
+// on top. One SVG on the plate's 2560 × 1440 grid holds the U, the orbit with its
+// category modules, and the candle lights; the stars are CSS dots.
+import { W, H, candles, uCells, uBox, orbit, modules, stars } from '../lib/night';
+import { categories } from '../lib/data';
+import { icons } from '../lib/icons';
+const ids = ['phone', 'code-and-reviews', 'agents', 'workflow', 'usage-and-costs', 'appearance'];
+const mods = modules.map((m, i) => ({ ...m, c: categories.find((c) => c.id === ids[i])! }));
+const S = 88; // module box size
+const lit = new Set(['code-and-reviews', 'appearance']);
+const sky = stars(110);
+---
+<div class="night-stars" aria-hidden="true">
+  {sky.map((s) => <i class={`g${s.g}`} style={`left:${s.x}%;top:${s.y}%;--o:${s.o};${s.size > 1 ? 'width:2px;height:2px' : ''}`} />)}
+</div>
+<div class="night-scene">
+  <picture>
+    <source type="image/avif" srcset="/hero/night-960.avif 960w, /hero/night-1600.avif 1600w, /hero/night-2560.avif 2560w" sizes="max(100vw, 860px)" />
+    <img src="/hero/night-1600.webp" srcset="/hero/night-960.webp 960w, /hero/night-1600.webp 1600w, /hero/night-2560.webp 2560w" sizes="max(100vw, 860px)" width={W} height={H} alt="" fetchpriority="high" decoding="async" />
+  </picture>
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="group" aria-label="Ultimate on a hill at night, with a candle path and an orbit of extension categories">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#ffb347" stop-opacity="0.75" /><stop offset="0.35" stop-color="#ff9a2e" stop-opacity="0.28" /><stop offset="1" stop-color="#ff8a1e" stop-opacity="0" /></radialGradient>
+      <radialGradient id="glow-gold"><stop offset="0" stop-color="#ffe08a" stop-opacity="0.7" /><stop offset="0.4" stop-color="#ffd166" stop-opacity="0.22" /><stop offset="1" stop-color="#ffd166" stop-opacity="0" /></radialGradient>
+      <radialGradient id="flame" cx="0.5" cy="0.7" r="0.6"><stop offset="0" stop-color="#fffbe6" /><stop offset="0.45" stop-color="#ffd27a" /><stop offset="1" stop-color="#ff9a2e" stop-opacity="0" /></radialGradient>
+      <radialGradient id="halo"><stop offset="0" stop-color="#b48cff" stop-opacity="0.55" /><stop offset="1" stop-color="#7c4dff" stop-opacity="0" /></radialGradient>
+      <linearGradient id="u-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d9ff" /><stop offset="1" stop-color="#a77bff" /></linearGradient>
+      <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14" /></filter>
+      <clipPath id="above-hill"><rect x="0" y="0" width={W} height={orbit.clipY} /></clipPath>
+    </defs>
+
+    <g class="orbit" clip-path="url(#above-hill)" aria-hidden="true">
+      <circle cx={orbit.cx} cy={orbit.cy} r={orbit.outer} class="ring" />
+      <circle cx={orbit.cx} cy={orbit.cy} r={orbit.inner} class="ring inner" />
+      {mods.map((m) => <line x1={orbit.cx + (orbit.inner + 20) * Math.cos((m.a * Math.PI) / 180)} y1={orbit.cy - (orbit.inner + 20) * Math.sin((m.a * Math.PI) / 180)} x2={orbit.cx + (orbit.outer - S / 2 - 14) * Math.cos((m.a * Math.PI) / 180)} y2={orbit.cy - (orbit.outer - S / 2 - 14) * Math.sin((m.a * Math.PI) / 180)} class="spoke" />)}
+    </g>
+
+    <ellipse cx={orbit.cx} cy={uBox.y + uBox.h * 0.6} rx="300" ry="240" fill="url(#halo)" class="u-halo" />
+    <g class="u-glow" filter="url(#blur)" aria-hidden="true">{uCells.map((c) => <rect x={c.x} y={c.y} width={uBox.cell} height={uBox.cell} />)}</g>
+    <g class="u" fill="url(#u-fill)" aria-hidden="true">{uCells.map((c) => <rect x={c.x} y={c.y} width={uBox.cell} height={uBox.cell} rx="3" />)}</g>
+
+    {mods.map((m) => (
+      <a href={`/c/${m.c.id}/`} class={`mod${lit.has(m.c.id) ? ' lit' : ''}`} aria-label={m.c.label}>
+        <title>{m.c.label}</title>
+        <rect x={m.x - 80} y={m.y - 80} width="160" height="160" class="hit" />
+        <rect x={m.x - S / 2} y={m.y - S / 2} width={S} height={S} rx="10" class="box" />
+        <path d={`M${m.x - S / 2 + 14} ${m.y - S / 2 - 8}h-22v${S + 16}h22M${m.x + S / 2 - 14} ${m.y - S / 2 - 8}h22v${S + 16}h-22`} class="brk" />
+        <g transform={`translate(${m.x - 24} ${m.y - 24}) scale(2)`} class="ico" set:html={icons[m.c.id]} />
+      </a>
+    ))}
+
+    <g class="candles" aria-hidden="true">
+      {candles.map(([x, top, w], i) => (
+        <g style={`--d:${(-i * 0.73).toFixed(2)}s;--t:${(2.6 + (i % 4) * 0.45).toFixed(2)}s`}>
+          <ellipse cx={x} cy={top + w * 2.2} rx={w * 6 + 20} ry={w * 2.2 + 8} fill="url(#glow)" class="pool" />
+          <circle cx={x} cy={top - w * 0.5} r={w * 3 + 10} fill="url(#glow-gold)" class="aura" />
+          <ellipse cx={x} cy={top - w * 0.55} rx={w * 0.32 + 1.5} ry={w * 0.8 + 3} fill="url(#flame)" class="flame" />
+        </g>
+      ))}
+    </g>
+  </svg>
+</div>

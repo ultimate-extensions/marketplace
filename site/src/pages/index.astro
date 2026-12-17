@@ -2,7 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Row from '../components/Row.astro';
 import Search from '../components/Search.astro';
-import Horizon from '../components/Horizon.astro';
+import Night from '../components/Night.astro';
+import { icons } from '../lib/icons';
 import { all, authors, categories, inCategory, popular, newest, updated, pinnedShort } from '../lib/data';
 const n = all.length;
 // While every listing is new, "Recently updated" repeats "New": show it only when it differs.
@@ -10,9 +11,8 @@ const same = (a: { id: string }[], b: { id: string }[]) => a.every((e, i) => e.i
 const showUpdated = !same(updated.slice(0, 4), newest.slice(0, 4));
 ---
 <Base title="Ultimate Extensions" description="Find, install and publish extensions for Ultimate. A community catalogue, listed automatically from GitHub.">
-  <div class="wrap">
-    <section class="hero">
-      <Horizon />
+  <section class="hero-night">
+    <div class="wrap hero">
       <div>
         <h1>Extensions for Ultimate</h1>
         <p class="lead">Find, install and publish extensions for your agent. Listed automatically from GitHub. Checked against each Ultimate release.</p>
@@ -23,7 +23,13 @@ const showUpdated = !same(updated.slice(0, 4), newest.slice(0, 4));
           <span>works with Ultimate <b class="ok">{pinnedShort}</b></span>
         </p>
       </div>
-    </section>
+    </div>
+    <Night />
+  </section>
+  <div class="wrap">
+    <nav class="chips" aria-label="Categories">
+      {categories.map((c) => <a href={`/c/${c.id}/`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[c.id]} />{c.label}<span>{inCategory(c.id).length}</span></a>)}
+    </nav>
     {n === 0 ? <p class="empty">No extensions are listed yet. <a href="/publish/">Publish the first one.</a></p> : (
       <>
         <Row title="Popular" items={popular.slice(0, 4)} href="/browse/" />
@@ -31,11 +37,13 @@ const showUpdated = !same(updated.slice(0, 4), newest.slice(0, 4));
         {showUpdated && <Row title="Recently updated" items={updated.slice(0, 4)} href="/browse/?sort=updated" />}
       </>
     )}
-    <section class="section" aria-label="Categories">
-      <div class="section-head"><h2>Categories</h2><a class="more" href="/c/">All categories →</a></div>
-      <div class="cat-strip">
-        {categories.map((c) => <a href={`/c/${c.id}/`}><b>{c.label}</b><span>{inCategory(c.id).length} extension{inCategory(c.id).length === 1 ? '' : 's'}</span></a>)}
-      </div>
+    <section class="section steps" aria-labelledby="h-publish">
+      <div class="section-head"><h2 id="h-publish">Publish yours</h2><a class="more" href="/publish/">How to publish →</a></div>
+      <ol>
+        <li><b>Add the topic</b><span><code>ultimate-extension</code> on your GitHub repo</span></li>
+        <li><b>Push a version tag</b><span>and publish a release</span></li>
+        <li><b>It is checked and listed</b><span>automatically, with no review queue</span></li>
+      </ol>
     </section>
   </div>
 </Base>
