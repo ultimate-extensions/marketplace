@@ -8,12 +8,11 @@ import { join } from 'node:path'
 import { defineExtension } from '@earendil-works/pi-durable'
 import { DEFAULT_CODE, validCode } from './logic.ts'
 import type { Stats } from './logic.ts'
-import { readStats } from './read.ts'
+import { readStats, statsCache } from './read.ts'
 
 export default defineExtension({ name: 'site-stats' })
 
 const KEY = 'GOATCOUNTER_API_KEY'
-const CACHE_MS = 10 * 60_000
 
 export const secrets = [
   {
@@ -55,19 +54,14 @@ async function siteCode(projectRoot: string): Promise<string> {
   }
 }
 
-let cache: { at: number; key: string; value: Promise<Stats> } | undefined
-
 export const pollActions = ['read']
+
+const cached = statsCache()
 
 export const actions = {
   async read(args: unknown, ctx: Ctx): Promise<Stats> {
     const refresh = Boolean((args as { refresh?: boolean } | null)?.refresh)
     const [code, key] = await Promise.all([siteCode(ctx.host.projectRoot), readKey(ctx.host.userHome)])
-    const cacheKey = `${code}:${key ? 'key' : 'none'}`
-    const now = Date.now()
-    if (!refresh && cache && cache.key === cacheKey && now - cache.at < CACHE_MS) return cache.value
-    const value = readStats(code, key, now)
-    cache = { at: now, key: cacheKey, value }
-    return value
+    return cached(`${code}:${key ? 'key' : 'none'}`, refresh, (now) => readStats(code, key, now))
   },
 }

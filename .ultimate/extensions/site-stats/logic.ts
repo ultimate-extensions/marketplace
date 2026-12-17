@@ -44,6 +44,12 @@ export function parseTotal(body: unknown): Window {
   return { visitors: num(o.total), days: list(o.stats).map((day) => num(obj(day).daily)) }
 }
 
+/** The last `count` days of a longer window, with their visitors summed. */
+export function lastDays(window: Window, count: number): Window {
+  const days = window.days.slice(-count)
+  return { visitors: days.reduce((a, b) => a + b, 0), days }
+}
+
 /** `GET /api/v0/stats/hits`: the top paths, events left out. */
 export function parseHits(body: unknown): Count[] {
   return list(obj(body).hits)

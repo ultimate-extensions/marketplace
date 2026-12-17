@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { parseCompat, parseExtensions, parseHits, parseRefs, parseTotal, range, validCode } from '../logic.ts'
-import { readStats, readVisits } from '../read.ts'
+import { lastDays, parseCompat, parseExtensions, parseHits, parseRefs, parseTotal, range, validCode } from '../logic.ts'
+import { GAP_MS, RateLimited, readStats, readVisits, retryAfter, statsCache } from '../read.ts'
+import type { Stats } from '../logic.ts'
 
 const fixture = (name: string) => JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', name), 'utf8'))
 const NOW = Date.parse('2026-12-17T10:42:00Z')
+const noWait = async () => {}
 
 test('parseTotal reads the visitors and one bar per day', () => {
   assert.deepEqual(parseTotal(fixture('total-7.json')), { visitors: 42, days: [3, 5, 0, 8, 6, 11, 9] })
@@ -94,10 +96,12 @@ test('readVisits sends the key to the site code and parses the answers', async (
     if (url.includes('/stats/toprefs')) return fixture('toprefs.json')
     return fixture('total-7.json')
   }
-  const visits = await readVisits('ultimate-extensions', 'k', NOW, get)
+  const waits: number[] = []
+  const visits = await readVisits('ultimate-extensions', 'k', NOW, get, async (ms) => void waits.push(ms))
   assert.equal(visits.status, 'ok')
   assert.ok(seen.every((url) => url.startsWith('https://ultimate-extensions.goatcounter.com/api/v0/stats/')))
-  assert.equal(seen.length, 4)
+  assert.equal(seen.length, 3)
+  assert.deepEqual(waits, [GAP_MS, GAP_MS])
   if (visits.status === 'ok') assert.equal(visits.referrers[1]?.name, 'github.com')
 })
 
@@ -105,7 +109,7 @@ test('readVisits names a refused key', async () => {
   const get = async () => {
     throw new Error('HTTP 401')
   }
-  assert.deepEqual(await readVisits('x1', 'bad', NOW, get), {
+  assert.deepEqual(await readVisits('x1', 'bad', NOW, get, noWait), {
     status: 'error',
     code: 'x1',
     message: 'GoatCounter refused the key (HTTP 401).',
@@ -123,4 +127,78 @@ test('readStats keeps the other blocks when one source fails', async () => {
   assert.equal(stats.extensions?.installs30d, 1)
   assert.equal(stats.compat?.works, 1)
   assert.equal(stats.visits.status, 'setup')
+})
+
+test('lastDays sums the last days of the 30-day row', () => {
+  assert.deepEqual(lastDays(parseTotal(fixture('total-7.json')), 3), { visitors: 26, days: [6, 11, 9] })
+  assert.equal(lastDays(parseTotal(fixture('total-7.json')), 7).visitors, 42)
+})
+
+test('retryAfter reads the reset header, then the message, then 1 s', () => {
+  assert.equal(retryAfter('2', ''), 2000)
+  assert.equal(retryAfter(null, '{"error": "rate limited exceeded; try again in 413ms"}'), 413)
+  assert.equal(retryAfter(null, ''), 1000)
+})
+
+test('readVisits waits and retries once on a 429', async () => {
+  let failed = false
+  const waits: number[] = []
+  const get = async (url: string) => {
+    if (url.includes('/stats/hits') && !failed) {
+      failed = true
+      throw new RateLimited(413)
+    }
+    return fixture(url.includes('/stats/hits') ? 'hits.json' : url.includes('/stats/toprefs') ? 'toprefs.json' : 'total-7.json')
+  }
+  const visits = await readVisits('x1', 'k', NOW, get, async (ms) => void waits.push(ms))
+  assert.equal(visits.status, 'ok')
+  assert.ok(waits.includes(413))
+  if (visits.status === 'ok') assert.equal(visits.week.visitors, 42)
+})
+
+test('readVisits reports a second 429', async () => {
+  const get = async () => {
+    throw new RateLimited(10)
+  }
+  const visits = await readVisits('x1', 'k', NOW, get, noWait)
+  assert.equal(visits.status, 'error')
+})
+
+test('statsCache joins a running read and keeps a good read for 30 s on refresh', async () => {
+  let now = 0
+  let loads = 0
+  const cached = statsCache(() => now)
+  const stats = { visits: { status: 'ok' } } as Stats
+  const load = async () => {
+    loads++
+    return stats
+  }
+  const a = cached('k', true, load)
+  const b = cached('k', true, load)
+  assert.equal(a, b)
+  await a
+  now = 29_000
+  await cached('k', true, load)
+  assert.equal(loads, 1)
+  now = 31_000
+  await cached('k', true, load)
+  assert.equal(loads, 2)
+  now = 31_000 + 9 * 60_000
+  await cached('k', false, load)
+  assert.equal(loads, 2)
+  await cached('other', false, load)
+  assert.equal(loads, 3)
+})
+
+test('statsCache refreshes at once after a failed read', async () => {
+  let loads = 0
+  const cached = statsCache(() => 0)
+  const load = async () => {
+    loads++
+    return { visits: { status: 'error' } } as Stats
+  }
+  await cached('k', false, load)
+  await new Promise((resolve) => setImmediate(resolve))
+  await cached('k', true, load)
+  assert.equal(loads, 2)
 })

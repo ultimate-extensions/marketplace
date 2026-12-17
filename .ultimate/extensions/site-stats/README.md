@@ -16,7 +16,9 @@ Shows the catalogue site's numbers in one right-panel tab: GoatCounter visitors,
 | Installs | `https://ultimate-extensions-installs.maros-pekarik.workers.dev/stats` | none |
 | Compat | `https://ultimate-extensions.pages.dev/compat.json` | none |
 
-The server action `site-stats/read` fetches all four at once and caches the result for 10 minutes. `{ refresh: true }` (the Refresh button) reads again. A source that fails shows as "Could not read", and the other blocks still show.
+The server action `site-stats/read` fetches all four sources and caches the result for 10 minutes. `{ refresh: true }` (the Refresh button) reads again, but it joins a read that still runs and keeps a good read for 30 s.
+
+GoatCounter allows 4 API requests a second. The panel makes 3 calls, one after another with 350 ms between them, and the 7-day number is the sum of the last 7 days of the 30-day row. On HTTP 429 it waits for `X-Rate-Limit-Reset` (or 1 s) and tries once more. A source that fails shows as "Could not read", and the other blocks still show.
 
 ## Setup
 
