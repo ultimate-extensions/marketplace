@@ -67,46 +67,44 @@ Ultimate has no API level yet, so we keep one. A level goes up by one with each 
     { "level": 1, "from": "v2026.12.0" },
     { "level": 2, "from": "v2026.12.1" }
   ],
-  "pinned": "v2026.12.1",
-  "main": { "level": 2, "at": "9db6a888d" }
+  "pinned": "v2026.12.1"
 }
 ```
 
 A release tag belongs to the highest level whose `from` tag is at or before it. Ultimate's `package.json` version `2026.12.1` maps to tag `v2026.12.1`. A version newer than every listed tag gets the newest level.
 
-`main` says which level upstream main is at, and at which commit we last checked it. When main breaks extensions before a release, `main.level` goes up first; the new `levels` entry follows with the release that ships the break. A build of main reports the version of its last release, so the app uses `levels`, never `main`.
-
-How to find a break: type-check a probe extension that imports every export of the public surface (`web/src/sdk`, `web/src/components`, `shared/`, `lib/`, and each built-in's `api.ts`, `refs.ts`, `ui.solid.tsx`, `types.ts`) against the old release, then against the new release or main. Every new error is a break. `docs/changes/README.md` has the steps.
+How to find a break: type-check a probe extension that imports every export of the public surface (`web/src/sdk`, `web/src/components`, `shared/`, `lib/`, and each built-in's `api.ts`, `refs.ts`, `ui.solid.tsx`, `types.ts`) against the old release, then against the new release. Every new error is a break. `docs/changes/README.md` has the steps.
 
 ## Listing and compatibility over time
 
-The crawler admits a release when it passes the checks against `pinned`. A listed release stays listed when `pinned` changes later: the nightly check, not the crawler, follows it from then on. A rejected release is checked again when `pinned` changes.
+The crawler admits a release when it passes the checks against `pinned`. A listed release stays listed when `pinned` changes later: the compatibility check, not the crawler, follows it from then on. A rejected release is checked again when `pinned` changes.
 
-The nightly check runs once a day. It takes each listed extension, picks the version the app offers at the latest Ultimate release's level (the newest whose `sdk` holds it), and type-checks that version against the newest `v*` tag of Ultimate and against Ultimate main. It never runs extension code.
+The compatibility check (`.github/workflows/compatibility.yml`) runs once a week, on Monday at 03:30 UTC. It also runs when Ultimate publishes a new release: each Crawl run reads the newest `v*` tag of Ultimate, and when it differs from the tag in `compat.json`, it starts the check (at most once in 6 hours). It takes each listed extension, picks the version the app offers at the latest Ultimate release's level (the newest whose `sdk` holds it), and type-checks that version against the newest `v*` tag of Ultimate. It does not check Ultimate main. It never runs extension code.
 
 States, per extension:
 
 | State | Meaning | Badge |
 | --- | --- | --- |
-| `works` | It type-checks against the latest release and main. | "Works with 2026.12" (the release's year and month) |
-| `broken-main` | It type-checks against the latest release, but not against main. | "Breaks on main" |
+| `works` | It type-checks against the latest release. | "Works with 2026.12" (the release's year and month) |
 | `broken-release` | It does not type-check against the latest release. | "Broken on latest" |
 
-An extension the nightly check has not seen yet has no entry; the site and the app then show "Checked on 2026.12" from the crawl.
+A `compat.json` from before 2026-12-17 can hold the old state `broken-main` (it worked on the release, but not on main). The check, the site and the app read it as `works`.
+
+An extension the compatibility check has not seen yet has no entry; the site and the app then show "Checked on 2026.12" from the crawl.
 
 Deprecation window:
 
-- `redSince` is the time of the first night in a row with `broken-release`. A night with `works` or `broken-main` clears it.
+- `redSince` is the time of the first run in a row with `broken-release`. A run with `works` clears it. The days count from `redSince`, not by runs.
 - After 30 days with `broken-release`, `hidden` is `true`. The site leaves it out of every list and of search, and its page says why. The app leaves it out of browse unless it is installed.
 - After 90 days, the extension moves to `removed.json` with the reason `unmaintained`. The crawler leaves its removed version and every older one out of the catalogue.
-- A new release (a version newer than the removed or broken one) brings it back: the crawler lists it, the nightly check checks it, and a `works` or `broken-main` night clears `redSince` and deletes the `removed.json` entry.
+- A new release (a version newer than the removed or broken one) brings it back: the crawler lists it, the compatibility check checks it, and a `works` run clears `redSince` and deletes the `removed.json` entry.
 
 Author issues:
 
-- On the first red night (`broken-main` or `broken-release`), the nightly check opens one issue in the extension's repo. The title is `[ultimate-extensions] <id> <version> does not type-check against Ultimate <ref>`. The body has the error output, the state, a link to the migration note for the new level and a link to the extension's page.
+- On the first red run (`broken-release`), the compatibility check opens one issue in the extension's repo. The title is `[ultimate-extensions] <id> <version> does not type-check against Ultimate <ref>`. The body has the error output, the state, a link to the migration note for the new level and a link to the extension's page.
 - It never opens a second issue for the same extension while one is open: it keeps the issue number in `compat.json`, and before it opens one it searches the repo's open issues for the title prefix `[ultimate-extensions] <id> `.
-- On the first green night (`works`), it comments "Fixed: <id> <version> type-checks against Ultimate <tag> and main." and closes the issue. A `broken-main` to `broken-release` change adds one comment to the open issue.
-- Issues need the repo secret `ISSUES_TOKEN` (a token that can open issues in public repos). Without it, the nightly check logs the issue it would open and changes nothing on GitHub.
+- On the first green run (`works`), it comments "Fixed: <id> <version> type-checks against Ultimate <tag>." and closes the issue.
+- Issues need the repo secret `ISSUES_TOKEN` (a token that can open issues in public repos). Without it, the compatibility check logs the issue it would open and changes nothing on GitHub.
 
 ## Outputs
 
@@ -178,13 +176,12 @@ One entry per release seen, listed or not, so an author can see why a release is
 
 `status` is `listed` or `rejected`. The crawler reuses an earlier result for the same repo, tag and sha256 and pinned tag, so it checks each release once.
 
-### `compat.json` (written by the nightly check)
+### `compat.json` (written by the compatibility check)
 
 ```json
 {
   "generatedAt": "2026-12-17T03:30:00Z",
   "release": { "tag": "v2026.12.1", "level": 2 },
-  "main": { "commit": "9db6a888d", "level": 2 },
   "extensions": {
     "pull-requests": {
       "version": "1.0.1",
@@ -192,7 +189,6 @@ One entry per release seen, listed or not, so an author can see why a release is
       "sha256": "<64 hex>",
       "state": "works",
       "release": { "ok": true },
-      "main": { "ok": true },
       "checkedAt": "2026-12-17T03:30:00Z",
       "redSince": null,
       "hidden": false,
@@ -202,8 +198,8 @@ One entry per release seen, listed or not, so an author can see why a release is
 }
 ```
 
-- `release.level` and `main.level` come from `registry/compat.json`.
-- `release.output` and `main.output` hold the last 20 lines of the type-check output when `ok` is `false`.
+- `release.level` comes from `registry/compat.json`.
+- `release.output` holds the last 20 lines of the type-check output when `ok` is `false`.
 - `issue` is `{ "repo": "…", "number": 12, "url": "…" }` while an issue is open, else `null`.
 
 ### `removed.json`

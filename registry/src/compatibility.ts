@@ -1,5 +1,5 @@
-// The nightly compatibility check. Usage: node registry/src/nightly.ts [outDir]
-// Env: ULTIMATE_RELEASE_CLONE, ULTIMATE_MAIN_CLONE, RELEASE_TAG, MAIN_COMMIT, GITHUB_TOKEN (read), ISSUES_TOKEN (write issues).
+// The compatibility check against the latest Ultimate release. Usage: node registry/src/compatibility.ts [outDir]
+// Env: ULTIMATE_RELEASE_CLONE, RELEASE_TAG, GITHUB_TOKEN (read), ISSUES_TOKEN (write issues).
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -10,9 +10,9 @@ import { type CheckResult, makeChecker } from './crawl.ts'
 import { satisfies } from './manifest.ts'
 import { compareSemver } from './tag.ts'
 
-export type Ref = 'release' | 'main'
-export type NightlyCheck = (folder: string, ref: Ref) => Promise<CheckResult>
-export type State = 'works' | 'broken-main' | 'broken-release'
+export type CompatibilityCheck = (folder: string) => Promise<CheckResult>
+// `broken-release` keeps its old name: installed Market versions read it.
+export type State = 'works' | 'broken-release'
 export type Side = { ok: boolean; output?: string }
 export type IssueRef = { repo: string; number: number; url: string }
 export type CompatEntry = {
@@ -21,7 +21,6 @@ export type CompatEntry = {
   sha256: string
   state: State
   release: Side
-  main: Side
   checkedAt: string
   redSince: string | null
   hidden: boolean
@@ -30,7 +29,6 @@ export type CompatEntry = {
 export type CompatFile = {
   generatedAt: string
   release: { tag: string; level: number }
-  main: { commit: string; level: number }
   extensions: Record<string, CompatEntry>
 }
 export type RemovedEntry = { id: string; repo: string; version: string; reason: 'unmaintained'; redSince: string; removedAt: string }
@@ -38,15 +36,14 @@ export type RemovedFile = { generatedAt: string; removed: RemovedEntry[] }
 type CatalogueVersion = { version: string; tag: string; sdk: string; url: string; sha256: string }
 type CatalogueExtension = { id: string; repo: string; versions: CatalogueVersion[] }
 
-export type NightlyOptions = {
+export type CompatibilityOptions = {
   fetch: typeof fetch
-  check: NightlyCheck
-  compat: Compat & { main?: { level: number; at: string } }
+  check: CompatibilityCheck
+  compat: Compat
   catalogue: { extensions: CatalogueExtension[] }
   previous?: CompatFile
   previousRemoved?: RemovedFile
   release: { tag: string }
-  main: { commit: string }
   issues: boolean
   token?: string
   now?: Date
@@ -58,19 +55,23 @@ const removeAfter = 90 * day
 const iso = (d: Date) => d.toISOString().replace(/\.\d+Z$/, 'Z')
 const lastLines = (text: string, dir: string) => text.replaceAll(`${dir}/`, '').split('\n').slice(-20).join('\n')
 
-export function deriveState(release: Side, main: Side): State {
-  if (!release.ok) return 'broken-release'
-  return main.ok ? 'works' : 'broken-main'
+// Reads a compat.json written before the check dropped main: `broken-main` worked on the release, so it reads as `works`.
+export function readOld(file: CompatFile): CompatFile {
+  const extensions: Record<string, CompatEntry> = {}
+  for (const [id, e] of Object.entries(file.extensions)) {
+    const { main: _main, ...entry } = e as CompatEntry & { main?: Side }
+    extensions[id] = (entry.state as string) === 'broken-main' ? { ...entry, state: 'works', redSince: null, hidden: false } : entry
+  }
+  return { generatedAt: file.generatedAt, release: file.release, extensions }
 }
 
-export async function nightly(opts: NightlyOptions): Promise<{ compat: CompatFile; removed: RemovedFile; log: string[] }> {
+export async function compatibility(opts: CompatibilityOptions): Promise<{ compat: CompatFile; removed: RemovedFile; log: string[] }> {
   const now = opts.now ?? new Date()
   const stamp = iso(now)
   const log: string[] = []
   const releaseLevel = levelFor(opts.compat, opts.release.tag)
-  const mainLevel = opts.compat.main?.level ?? releaseLevel
-  const previous = opts.previous
-  const sameRun = previous?.release.tag === opts.release.tag && previous?.main.commit === opts.main.commit
+  const previous = opts.previous && readOld(opts.previous)
+  const sameRelease = previous?.release.tag === opts.release.tag
   const removed = new Map((opts.previousRemoved?.removed ?? []).map((r) => [r.id, r]))
   const extensions: Record<string, CompatEntry> = {}
 
@@ -89,8 +90,8 @@ export async function nightly(opts: NightlyOptions): Promise<{ compat: CompatFil
   }
 
   // Downloads, verifies and checks one version. Returns null when the asset cannot be tested (the caller keeps the earlier result).
-  async function test(id: string, v: CatalogueVersion): Promise<{ release: Side; main: Side } | null> {
-    const work = mkdtempSync(join(tmpdir(), 'nightly-'))
+  async function test(id: string, v: CatalogueVersion): Promise<Side | null> {
+    const work = mkdtempSync(join(tmpdir(), 'compatibility-'))
     try {
       const response = await opts.fetch(v.url)
       if (!response.ok) throw new Error(`the download failed: ${response.status}`)
@@ -104,11 +105,8 @@ export async function nightly(opts: NightlyOptions): Promise<{ compat: CompatFil
       await unpack(file, dir)
       const folder = join(dir, id)
       if (!existsSync(folder)) throw new Error(`the archive has no folder "${id}/"`)
-      const side = async (ref: Ref): Promise<Side> => {
-        const result = await opts.check(folder, ref)
-        return result.ok ? { ok: true } : { ok: false, output: lastLines(result.output, dir) }
-      }
-      return { release: await side('release'), main: await side('main') }
+      const result = await opts.check(folder)
+      return result.ok ? { ok: true } : { ok: false, output: lastLines(result.output, dir) }
     } catch (error) {
       log.push(`${id} ${v.version}: not tested, ${(error as Error).message}.`)
       return null
@@ -145,7 +143,7 @@ export async function nightly(opts: NightlyOptions): Promise<{ compat: CompatFil
       if (state === 'works') {
         const issue = entry.issue
         if (!issue) return
-        const fixed = `Fixed: ${id} ${v.version} type-checks against Ultimate ${opts.release.tag} and main.`
+        const fixed = `Fixed: ${id} ${v.version} type-checks against Ultimate ${opts.release.tag}.`
         const done = await write(`comment on and close ${issue.repo}#${issue.number}`, async () => {
           await github('POST', `/repos/${issue.repo}/issues/${issue.number}/comments`, { body: fixed })
           await github('PATCH', `/repos/${issue.repo}/issues/${issue.number}`, { state: 'closed' })
@@ -153,10 +151,9 @@ export async function nightly(opts: NightlyOptions): Promise<{ compat: CompatFil
         if (done) entry.issue = null
         return
       }
-      const broken = state === 'broken-release' ? 'release' : 'main'
-      const ref = broken === 'release' ? opts.release.tag : 'main'
-      const level = broken === 'release' ? releaseLevel : mainLevel
-      const output = entry[broken].output ?? ''
+      const ref = opts.release.tag
+      const level = releaseLevel
+      const output = entry.release.output ?? ''
       const text = [
         `State: ${state}`,
         `${id} ${v.version} does not type-check against Ultimate ${ref}.`,
@@ -169,13 +166,7 @@ export async function nightly(opts: NightlyOptions): Promise<{ compat: CompatFil
         `Extension page: https://ultimate-extensions.pages.dev/e/${id}/`,
       ].join('\n')
       const issue = entry.issue
-      if (issue) {
-        if (prev?.state === 'broken-main' && state === 'broken-release')
-          await write(`comment on ${issue.repo}#${issue.number} (now broken-release)`, () =>
-            github('POST', `/repos/${issue.repo}/issues/${issue.number}/comments`, { body: text }),
-          )
-        return
-      }
+      if (issue) return
       const prefix = `[ultimate-extensions] ${id} `
       const found = await findOpenIssue(repo, prefix)
       if (found) {
@@ -206,13 +197,10 @@ export async function nightly(opts: NightlyOptions): Promise<{ compat: CompatFil
     const fit = ext.versions.find((v) => satisfies(v.sdk, releaseLevel))
     const v = fit ?? newest
     let release: Side
-    let main: Side
     if (!fit) {
       release = { ok: false, output: `No version declares the API level ${releaseLevel}` }
-      main = { ok: false, output: 'Not checked.' }
-    } else if (sameRun && prev && prev.sha256 === v.sha256) {
+    } else if (sameRelease && prev && prev.sha256 === v.sha256) {
       release = prev.release
-      main = prev.main
       log.push(`${id} ${v.version}: reused the earlier result.`)
     } else {
       const result = await test(id, v)
@@ -220,11 +208,11 @@ export async function nightly(opts: NightlyOptions): Promise<{ compat: CompatFil
         if (prev) extensions[id] = prev
         continue
       }
-      ;({ release, main } = result)
-      log.push(`${id} ${v.version}: release ${release.ok ? 'ok' : 'fails'}, main ${main.ok ? 'ok' : 'fails'}.`)
+      release = result
+      log.push(`${id} ${v.version}: ${release.ok ? 'ok' : 'fails'} on ${opts.release.tag}.`)
     }
 
-    const state = deriveState(release, main)
+    const state: State = release.ok ? 'works' : 'broken-release'
     const redSince = state === 'broken-release' ? (prev?.redSince ?? stamp) : null
     const age = redSince ? now.getTime() - new Date(redSince).getTime() : 0
     const entry: CompatEntry = {
@@ -233,7 +221,6 @@ export async function nightly(opts: NightlyOptions): Promise<{ compat: CompatFil
       sha256: v.sha256,
       state,
       release,
-      main,
       checkedAt: stamp,
       redSince,
       hidden: redSince !== null && age >= hideAfter,
@@ -253,7 +240,6 @@ export async function nightly(opts: NightlyOptions): Promise<{ compat: CompatFil
     compat: {
       generatedAt: stamp,
       release: { tag: opts.release.tag, level: releaseLevel },
-      main: { commit: opts.main.commit, level: mainLevel },
       extensions,
     },
     removed: { generatedAt: stamp, removed: [...removed.values()] },
@@ -268,17 +254,15 @@ if (import.meta.main) {
   const read = (file: string) => (existsSync(join(out, file)) ? JSON.parse(readFileSync(join(out, file), 'utf8')) : undefined)
   const catalogue = read('catalogue/v1.json')
   if (!catalogue) throw new Error(`No ${join(out, 'catalogue/v1.json')}. Run the crawler first.`)
-  const clones = { release: makeChecker(env('ULTIMATE_RELEASE_CLONE')), main: makeChecker(env('ULTIMATE_MAIN_CLONE')) }
   const issuesToken = process.env.ISSUES_TOKEN
-  const result = await nightly({
+  const result = await compatibility({
     fetch,
-    check: (folder, ref) => clones[ref](folder),
+    check: makeChecker(env('ULTIMATE_RELEASE_CLONE')),
     compat: JSON.parse(readFileSync(join(root, 'compat.json'), 'utf8')),
     catalogue,
     previous: read('compat.json'),
     previousRemoved: read('removed.json'),
     release: { tag: env('RELEASE_TAG') },
-    main: { commit: env('MAIN_COMMIT') },
     issues: Boolean(issuesToken),
     token: issuesToken || process.env.GITHUB_TOKEN,
   })

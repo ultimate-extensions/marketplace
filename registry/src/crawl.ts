@@ -274,7 +274,7 @@ export async function crawl(opts: Options) {
       continue
     }
     const digest = s.asset?.digest?.replace(/^sha256:/, '') ?? ''
-    // A release whose own checks passed stays listed when `pinned` changes (the nightly check follows it).
+    // A release whose own checks passed stays listed when `pinned` changes (the compatibility check follows it).
     // A rejected release is checked again when `pinned` changes.
     const found = digest ? earlier.get(`${repo.full_name}\0${tag}\0${digest}`) : undefined
     const cached = found?.checkReasons && (!found.checkReasons.length || found.checkedAgainst === pinned) ? found : undefined
