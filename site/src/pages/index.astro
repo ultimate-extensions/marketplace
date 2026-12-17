@@ -1,42 +1,52 @@
 ---
 import Base from '../layouts/Base.astro';
-import Row from '../components/Row.astro';
-import Search from '../components/Search.astro';
+import ExtCard from '../components/ExtCard.astro';
 import Night from '../components/Night.astro';
 import { icons } from '../lib/icons';
 import { all, authors, categories, inCategory, popular, newest, updated, pinnedShort } from '../lib/data';
 const n = all.length;
-// While every listing is new, "Recently updated" repeats "New": show it only when it differs.
-const same = (a: { id: string }[], b: { id: string }[]) => a.every((e, i) => e.id === b[i]?.id);
-const showUpdated = !same(updated.slice(0, 4), newest.slice(0, 4));
+const lists = [
+  { id: 'popular', label: 'Popular', items: popular.slice(0, 6) },
+  { id: 'new', label: 'New', items: newest.slice(0, 6) },
+  { id: 'updated', label: 'Updated', items: updated.slice(0, 6) },
+];
 ---
-<Base title="Ultimate Extensions" description="Find, install and publish extensions for Ultimate. A community catalogue, listed automatically from GitHub.">
+<Base title="Ultimate Extensions" description="Find, install and publish extensions for Ultimate. A community catalogue, listed automatically from GitHub." overHero>
   <section class="hero-night">
-    <div class="wrap hero">
-      <div>
-        <h1>Extensions for Ultimate</h1>
-        <p class="lead">Find, install and publish extensions for your agent. Listed automatically from GitHub. Checked against each Ultimate release.</p>
-        <Search />
-        <p class="stats">
-          <span><b>{n}</b> extension{n === 1 ? '' : 's'}</span>
-          <span><b>{authors.size}</b> author{authors.size === 1 ? '' : 's'}</span>
-          <span>works with Ultimate <b class="ok">{pinnedShort}</b></span>
-        </p>
-      </div>
-    </div>
     <Night />
+    <div class="hero-copy">
+      <h1>Extensions for Ultimate</h1>
+      <p class="stats">
+        <span><b>{n}</b> extension{n === 1 ? '' : 's'}</span>
+        <span><b>{authors.size}</b> author{authors.size === 1 ? '' : 's'}</span>
+        <span>works with Ultimate <b class="ok">{pinnedShort}</b></span>
+      </p>
+    </div>
   </section>
   <div class="wrap">
-    <nav class="chips" aria-label="Categories">
-      {categories.map((c) => <a href={`/c/${c.id}/`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[c.id]} />{c.label}<span>{inCategory(c.id).length}</span></a>)}
-    </nav>
+    <p class="intro-lead">Find, install and publish extensions for your Ultimate. Listed automatically from GitHub. Checked against each Ultimate release.</p>
     {n === 0 ? <p class="empty">No extensions are listed yet. <a href="/publish/">Publish the first one.</a></p> : (
-      <>
-        <Row title="Popular" items={popular.slice(0, 4)} href="/browse/" />
-        <Row title="New" items={newest.slice(0, 4)} href="/browse/?sort=new" />
-        {showUpdated && <Row title="Recently updated" items={updated.slice(0, 4)} href="/browse/?sort=updated" />}
-      </>
+      <section class="section" aria-labelledby="h-ext">
+        <div class="ext-head">
+          <h2 class="big" id="h-ext">Extensions</h2>
+          <div class="seg" role="tablist" aria-label="Sort">
+            {lists.map((l, i) => <button type="button" role="tab" id={`tab-${l.id}`} aria-controls={`list-${l.id}`} aria-selected={i === 0 ? 'true' : 'false'}>{l.label}</button>)}
+          </div>
+        </div>
+        {lists.map((l, i) => (
+          <div class="ucards" role="tabpanel" id={`list-${l.id}`} aria-labelledby={`tab-${l.id}`} hidden={i !== 0}>
+            {l.items.map((e) => <ExtCard e={e} />)}
+          </div>
+        ))}
+        <p class="ext-all"><a href="/browse/">All {n} extensions →</a></p>
+      </section>
     )}
+    <section class="section" aria-labelledby="h-cats">
+      <h2 class="big" id="h-cats">Categories</h2>
+      <nav class="cat-chips" aria-label="Categories">
+        {categories.map((c) => <a class={`c-${c.id}`} href={`/c/${c.id}/`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[c.id]} />{c.label}<span>{inCategory(c.id).length}</span></a>)}
+      </nav>
+    </section>
     <section class="section steps" aria-labelledby="h-publish">
       <div class="section-head"><h2 id="h-publish">Publish yours</h2><a class="more" href="/publish/">How to publish →</a></div>
       <ol>
@@ -46,4 +56,16 @@ const showUpdated = !same(updated.slice(0, 4), newest.slice(0, 4));
       </ol>
     </section>
   </div>
+  <script is:inline>
+    // Popular · New · Updated: one segmented control switches the card list.
+    document.querySelectorAll('.seg [role=tab]').forEach(function (t, _, all) {
+      t.addEventListener('click', function () {
+        all.forEach(function (x) {
+          var on = x === t;
+          x.setAttribute('aria-selected', on ? 'true' : 'false');
+          document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+        });
+      });
+    });
+  </script>
 </Base>

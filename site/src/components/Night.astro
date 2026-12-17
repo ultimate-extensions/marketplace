@@ -14,12 +14,12 @@ const sky = stars(110);
 <div class="night-stars" aria-hidden="true">
   {sky.map((s) => <i class={`g${s.g}`} style={`left:${s.x}%;top:${s.y}%;--o:${s.o};${s.size > 1 ? 'width:2px;height:2px' : ''}`} />)}
 </div>
-<div class="night-scene">
+<div class="night-scene"><div class="night-plate">
   <picture>
-    <source type="image/avif" srcset="/hero/night-960.avif 960w, /hero/night-1600.avif 1600w, /hero/night-2560.avif 2560w" sizes="max(100vw, 860px)" />
-    <img src="/hero/night-1600.webp" srcset="/hero/night-960.webp 960w, /hero/night-1600.webp 1600w, /hero/night-2560.webp 2560w" sizes="max(100vw, 860px)" width={W} height={H} alt="" fetchpriority="high" decoding="async" />
+    <source type="image/avif" srcset="/hero/night-960.avif 960w, /hero/night-1600.avif 1600w, /hero/night-2560.avif 2560w" sizes="max(100vw, 178svh)" />
+    <img src="/hero/night-1600.webp" srcset="/hero/night-960.webp 960w, /hero/night-1600.webp 1600w, /hero/night-2560.webp 2560w" sizes="max(100vw, 178svh)" width={W} height={H} alt="" fetchpriority="high" decoding="async" />
   </picture>
-  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="group" aria-label="Ultimate on a hill at night, with a candle path and an orbit of extension categories">
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="group" aria-label="Ultimate on a hill at night, with a candle path and an orbit of extension categories">
     <defs>
       <radialGradient id="glow"><stop offset="0" stop-color="#ffb347" stop-opacity="0.75" /><stop offset="0.35" stop-color="#ff9a2e" stop-opacity="0.28" /><stop offset="1" stop-color="#ff8a1e" stop-opacity="0" /></radialGradient>
       <radialGradient id="glow-gold"><stop offset="0" stop-color="#ffe08a" stop-opacity="0.7" /><stop offset="0.4" stop-color="#ffd166" stop-opacity="0.22" /><stop offset="1" stop-color="#ffd166" stop-opacity="0" /></radialGradient>
@@ -60,4 +60,4 @@ const sky = stars(110);
       ))}
     </g>
   </svg>
-</div>
+</div></div>
