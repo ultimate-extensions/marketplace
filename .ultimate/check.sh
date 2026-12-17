@@ -13,4 +13,11 @@ for dir in . registry site marketplace worker; do
     fi
   done
 done
+# Project extensions keep plain node tests in their test/ folder.
+for dir in .ultimate/extensions/*/test; do
+  [ -d "$dir" ] || continue
+  found=1
+  echo "== $dir: node --test"
+  node --test "$dir"/
+done
 [ "$found" = 1 ] || echo "No package.json yet: nothing to check."

@@ -1,0 +1,10 @@
+{
+  "id": "site-stats",
+  "name": "Site stats",
+  "description": "Page numbers from GoatCounter, downloads, opt-in installs and the nightly compat state of the community catalogue.",
+  "version": "0.1.0",
+  "sdk": ">=1",
+  "category": "workflow",
+  "permissions": ["network"],
+  "license": "MIT"
+}
