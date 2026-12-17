@@ -1,10 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import Column from '../components/Column.astro';
+import ExtCard from '../components/ExtCard.astro';
 import Night from '../components/Night.astro';
 import { icons } from '../lib/icons';
 import { all, authors, categories, inCategory, popular, newest, updated, pinnedShort } from '../lib/data';
 const n = all.length;
+const lists = [
+  { id: 'popular', label: 'Popular', items: popular.slice(0, 6) },
+  { id: 'new', label: 'New', items: newest.slice(0, 6) },
+  { id: 'updated', label: 'Updated', items: updated.slice(0, 6) },
+];
 ---
 <Base title="Ultimate Extensions" description="Find, install and publish extensions for Ultimate. A community catalogue, listed automatically from GitHub." overHero>
   <section class="hero-night">
@@ -22,18 +27,24 @@ const n = all.length;
     <p class="intro-lead">Find, install and publish extensions for your Ultimate. Listed automatically from GitHub. Checked against each Ultimate release.</p>
     {n === 0 ? <p class="empty">No extensions are listed yet. <a href="/publish/">Publish the first one.</a></p> : (
       <section class="section" aria-labelledby="h-ext">
-        <h2 class="big"><a href="/browse/" id="h-ext">Extensions<span aria-hidden="true">›</span></a></h2>
-        <div class="cols">
-          <Column title="Popular" items={popular.slice(0, 5)} href="/browse/" />
-          <Column title="New" items={newest.slice(0, 5)} href="/browse/?sort=new" />
-          <Column title="Updated" items={updated.slice(0, 5)} href="/browse/?sort=updated" />
+        <div class="ext-head">
+          <h2 class="big" id="h-ext">Extensions</h2>
+          <div class="seg" role="tablist" aria-label="Sort">
+            {lists.map((l, i) => <button type="button" role="tab" id={`tab-${l.id}`} aria-controls={`list-${l.id}`} aria-selected={i === 0 ? 'true' : 'false'}>{l.label}</button>)}
+          </div>
         </div>
+        {lists.map((l, i) => (
+          <div class="ucards" role="tabpanel" id={`list-${l.id}`} aria-labelledby={`tab-${l.id}`} hidden={i !== 0}>
+            {l.items.map((e) => <ExtCard e={e} />)}
+          </div>
+        ))}
+        <p class="ext-all"><a href="/browse/">All {n} extensions →</a></p>
       </section>
     )}
     <section class="section" aria-labelledby="h-cats">
-      <h2 class="big"><a href="/c/" id="h-cats">Categories<span aria-hidden="true">›</span></a></h2>
-      <nav class="cat-tiles" aria-label="Categories">
-        {categories.map((c) => <a href={`/c/${c.id}/`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[c.id]} /><b>{c.label}</b><span>{inCategory(c.id).length}</span></a>)}
+      <h2 class="big" id="h-cats">Categories</h2>
+      <nav class="cat-chips" aria-label="Categories">
+        {categories.map((c) => <a class={`c-${c.id}`} href={`/c/${c.id}/`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[c.id]} />{c.label}<span>{inCategory(c.id).length}</span></a>)}
       </nav>
     </section>
     <section class="section steps" aria-labelledby="h-publish">
@@ -45,4 +56,16 @@ const n = all.length;
       </ol>
     </section>
   </div>
+  <script is:inline>
+    // Popular · New · Updated: one segmented control switches the card list.
+    document.querySelectorAll('.seg [role=tab]').forEach(function (t, _, all) {
+      t.addEventListener('click', function () {
+        all.forEach(function (x) {
+          var on = x === t;
+          x.setAttribute('aria-selected', on ? 'true' : 'false');
+          document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+        });
+      });
+    });
+  </script>
 </Base>

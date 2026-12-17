@@ -1,0 +1,17 @@
+---
+// An extension drawn like one of Ultimate's own Inbox cards: icon, title, one line,
+// a status dot, quiet meta and one action.
+import { badgeOf, categoryLabel, downloads, installs, fmtCount, type Extension } from '../lib/data';
+import { icons } from '../lib/icons';
+const { e } = Astro.props as { e: Extension };
+const b = badgeOf(e);
+const inst = installs(e.id);
+const count = inst != null ? `${fmtCount(inst)} installs` : `↓ ${fmtCount(downloads(e.id))}`;
+---
+<article class={`ucard tone-${b.tone}`}>
+  <span class={`ucard-ico c-${e.category}`} title={categoryLabel(e.category)}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[e.category] ?? icons.workflow} /></span>
+  <h3><a href={`/e/${e.id}/`}>{e.name}</a></h3>
+  <p>{e.description}</p>
+  <div class="ucard-meta"><span class="dot">{b.label}</span><span class="quiet">{count} · v{e.latest.replace(/^v/, '')}</span></div>
+  <a class="ucard-btn" href={`/e/${e.id}/#install`} aria-label={`Install ${e.name} in Ultimate`}>Install in Ultimate</a>
+</article>

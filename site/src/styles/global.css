@@ -87,7 +87,6 @@ h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
   .tools { margin-right: -0.5rem; }
   /* Three rows are too tall to stay on screen: the header scrolls away with the page. */
   .site-header { position: relative; }
-  .site-header.over-hero { position: absolute; }
 }
 /* A phone in landscape: one row, without the pill. */
 @media (max-height: 500px) and (min-width: 641px) {
@@ -102,6 +101,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
 .site-header .search-results { max-height: 65vh; overflow-y: auto; }
 .site-header .search-results:empty { display: none; }
 .site-header.over-hero { position: fixed; inset: 0 0 auto; }
+@media (max-width: 640px) { .site-header.over-hero { position: absolute; } }
 .site-header.over-hero:not(.solid) {
   --foreground: oklch(0.95 0.01 280); --muted-foreground: oklch(0.85 0.03 280); --border: rgb(255 255 255 / 0.16); --accent: rgb(255 255 255 / 0.1); --background: #030e2e; --input: rgb(255 255 255 / 0.22);
   color: var(--foreground); background: rgb(3 10 36 / 0.22); border-color: rgb(255 255 255 / 0.1); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
@@ -184,33 +184,50 @@ h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
 @keyframes twinkle { to { opacity: calc(var(--o) * 0.35); } }
 @keyframes u-breathe { from { opacity: 0.75; } to { opacity: 1; } }
 
-/* Landing lists, after Obsidian's community page: three columns of compact rows. */
-.big { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; margin-bottom: 1.1rem; }
-.big a span, .col h3 a span { color: var(--muted-foreground); margin-left: 0.45rem; font-weight: 400; transition: transform 0.15s; display: inline-block; }
-.big a:hover span, .col h3 a:hover span { color: var(--brand); transform: translateX(2px); }
-.cols { display: grid; gap: 1.75rem 2.5rem; }
-@media (min-width: 900px) { .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.col h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.4rem; }
-.col ul { list-style: none; margin: 0; padding: 0; }
-.col li + li { border-top: 1px solid var(--border); }
-.xrow { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.9rem; align-items: center; padding: 0.75rem 0.6rem; margin-inline: -0.6rem; border-radius: 10px; }
-.xrow:hover { background: var(--accent); }
-.xrow:hover b { color: var(--brand); }
-.tile { width: 3rem; height: 3rem; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, oklch(0.66 0.19 300), oklch(0.48 0.21 285)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25); }
-.tile.t-usage-and-costs, .tile.t-workflow { background: linear-gradient(145deg, oklch(0.8 0.15 75), oklch(0.62 0.17 50)); }
-.tile.t-integrations, .tile.t-docs-and-notes { background: linear-gradient(145deg, oklch(0.62 0.15 260), oklch(0.45 0.18 270)); }
-.tile svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.xrow-text { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
-.xrow-text b { font-weight: 500; font-size: 1rem; }
-.xrow-text span { color: var(--muted-foreground); font-size: 0.86rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.cat-tiles { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
-@media (max-width: 640px) { .cat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cat-tiles b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; } .cat-tiles a { padding: 0.85rem; gap: 0.6rem; } }
-.cat-tiles a { display: flex; align-items: center; gap: 0.85rem; padding: 1rem 1.15rem; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
-.cat-tiles a:hover { border-color: color-mix(in oklch, var(--brand) 60%, var(--border)); }
-.cat-tiles a:hover b { color: var(--brand); }
-.cat-tiles svg { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--muted-foreground); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.cat-tiles b { flex: 1; font-weight: 500; }
-.cat-tiles span { font: 0.82rem var(--font-mono); color: var(--muted-foreground); }
+/* Landing lists: each extension is drawn like one of Ultimate's own Inbox cards. */
+.big { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; }
+.ext-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+.seg { display: inline-flex; padding: 3px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); }
+.seg [role=tab] { font: inherit; font-size: 0.88rem; padding: 0.35rem 1rem; border: 0; border-radius: 999px; background: none; color: var(--muted-foreground); cursor: pointer; }
+.seg [role=tab]:hover { color: var(--foreground); }
+.seg [aria-selected=true] { color: var(--brand); background: color-mix(in oklch, var(--brand) 16%, transparent); }
+.ucards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); }
+.ucards[hidden] { display: none; }
+.ucard { position: relative; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); grid-template-areas: 'ico title' 'ico text' 'meta meta' 'btn btn'; gap: 0.25rem 0.9rem; padding: 1.1rem 1.15rem 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--card); transition: border-color 0.15s, box-shadow 0.2s; }
+.ucard:hover, .ucard:focus-within { border-color: color-mix(in oklch, var(--brand) 70%, var(--border)); box-shadow: 0 14px 32px -18px color-mix(in oklch, var(--amber) 70%, transparent); }
+.ucard-ico { grid-area: ico; width: 2.6rem; height: 2.6rem; border-radius: 9px; display: grid; place-items: center; border: 1px solid var(--border); color: var(--tint, var(--brand)); background: color-mix(in oklch, var(--tint, var(--brand)) 10%, transparent); }
+.ucard-ico svg, .cat-chips svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ucard h3 { grid-area: title; font-size: 1.05rem; font-weight: 600; align-self: end; }
+/* The whole card is the link to the extension; the button stays its own link above it. */
+.ucard h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.ucard p { grid-area: text; margin: 0; color: var(--muted-foreground); font-size: 0.88rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ucard-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; align-items: center; margin-top: 0.7rem; font: 0.78rem var(--font-mono); }
+.ucard-meta .dot { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--foreground); }
+.ucard-meta .dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
+.tone-warn .ucard-meta .dot { color: var(--warning); } .tone-warn .ucard-meta .dot::before { background: var(--warning); box-shadow: 0 0 8px var(--warning); }
+.tone-bad .ucard-meta .dot { color: var(--danger); } .tone-bad .ucard-meta .dot::before { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+.ucard-meta .quiet { color: var(--muted-foreground); }
+.ucard-btn { grid-area: btn; position: relative; z-index: 1; justify-self: end; margin-top: 0.8rem; padding: 0.45rem 0.95rem; border-radius: 8px; font-size: 0.86rem; font-weight: 500; color: #fff; background: oklch(0.47 0.2 285); border: 1px solid transparent; }
+.ucard-btn:hover { background: oklch(0.53 0.2 290); }
+.tone-warn .ucard-btn, .tone-bad .ucard-btn { color: var(--amber); background: none; border-color: color-mix(in oklch, var(--amber) 70%, transparent); }
+.tone-warn .ucard-btn:hover, .tone-bad .ucard-btn:hover { background: color-mix(in oklch, var(--amber) 12%, transparent); }
+:root[data-theme='light'] .tone-ok .ucard-btn, :root[data-theme='light'] .tone-muted .ucard-btn { background: var(--brand); }
+:root[data-theme='light'] .tone-warn .ucard-btn, :root[data-theme='light'] .tone-bad .ucard-btn { color: oklch(0.5 0.13 60); }
+@media (max-width: 640px) {
+  .ext-head .seg { width: 100%; } .seg [role=tab] { flex: 1; }
+  .ucard-btn { justify-self: stretch; text-align: center; padding-block: 0.65rem; }
+}
+.ext-all { margin: 1.2rem 0 0; text-align: right; font: 0.85rem var(--font-mono); }
+.ext-all a { color: var(--brand); } .ext-all a:hover { text-decoration: underline; }
+/* Categories: tinted pill chips, one hue each, like Ultimate's sidebar chips. */
+.cat-chips { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.1rem; }
+.cat-chips a { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0 0.6rem 0 0.9rem; border-radius: 10px; font-size: 0.92rem; color: var(--tint); background: color-mix(in oklch, var(--tint) 10%, transparent); border: 1px solid color-mix(in oklch, var(--tint) 28%, transparent); }
+.cat-chips a:hover { background: color-mix(in oklch, var(--tint) 18%, transparent); }
+.cat-chips span { font: 0.74rem var(--font-mono); min-width: 1.5rem; padding: 0.05rem 0.35rem; text-align: center; border-radius: 999px; color: var(--foreground); background: color-mix(in oklch, var(--foreground) 10%, transparent); }
+.c-agents { --tint: oklch(0.74 0.14 300); } .c-code-and-reviews { --tint: oklch(0.72 0.13 255); } .c-docs-and-notes { --tint: oklch(0.76 0.11 200); }
+.c-integrations { --tint: oklch(0.72 0.03 270); } .c-phone { --tint: oklch(0.78 0.14 150); } .c-usage-and-costs { --tint: oklch(0.8 0.14 75); }
+.c-appearance { --tint: oklch(0.74 0.14 350); } .c-workflow { --tint: oklch(0.72 0.15 15); }
+:root[data-theme='light'] .cat-chips a, :root[data-theme='light'] .ucard-ico { filter: saturate(1.2) brightness(0.8); }
 
 /* Publish steps: three points on one amber line */
 .steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; position: relative; }
