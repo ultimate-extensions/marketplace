@@ -8,7 +8,7 @@ const site = 'https://ultimate-extensions.pages.dev';
 const url = new URL(path, site).href;
 const full = title === 'Ultimate Extensions' ? title : `${title} · Ultimate Extensions`;
 const img = new URL(image ?? '/og.jpg', site).href;
-const alt = imageAlt ?? 'Ultimate Extensions, the community catalogue: a glowing violet U on a candle-lit hill at night.';
+const alt = imageAlt ?? 'Ultimate Extensions, the community catalogue: a glowing violet U on a hill at night, with glowing flowers along the path.';
 const p = Astro.url.pathname;
 const cur = (s: string) => (s === '/' ? p === '/' : p.startsWith(s)) ? 'page' : undefined;
 const year = new Date().getFullYear();

@@ -1,7 +1,7 @@
 // Social preview cards (1200 × 630 JPEG): the landing night plate with the live layers
-// redrawn (pixel U, candle glow, stars) and crisp text on top. sharp renders the SVG.
+// redrawn (pixel U, flower glow, fireflies, stars) and crisp text on top. sharp renders the SVG.
 import sharp from 'sharp';
-import { W as PW, H as PH, candles, uCells, uBox, stars } from './night';
+import { W as PW, H as PH, flowers, fireflies, uCells, uBox, stars } from './night';
 import { categoryLabel, type Extension } from './data';
 import { icons } from './icons';
 
@@ -29,9 +29,10 @@ const plate = (s: number, x: number, y: number) => {
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const defs = `<defs>
-  <radialGradient id="glow"><stop offset="0" stop-color="#ffb347" stop-opacity="0.75"/><stop offset="0.35" stop-color="#ff9a2e" stop-opacity="0.28"/><stop offset="1" stop-color="#ff8a1e" stop-opacity="0"/></radialGradient>
-  <radialGradient id="glow-gold"><stop offset="0" stop-color="#ffe08a" stop-opacity="0.7"/><stop offset="0.4" stop-color="#ffd166" stop-opacity="0.22"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
-  <radialGradient id="flame" cx="0.5" cy="0.7" r="0.6"><stop offset="0" stop-color="#fffbe6"/><stop offset="0.45" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient>
+  <radialGradient id="bloom-amber"><stop offset="0" stop-color="#ffb347" stop-opacity="0.8"/><stop offset="0.3" stop-color="#ff9a2e" stop-opacity="0.3"/><stop offset="1" stop-color="#ff8a1e" stop-opacity="0"/></radialGradient>
+  <radialGradient id="bloom-gold"><stop offset="0" stop-color="#fff0b0" stop-opacity="0.85"/><stop offset="0.3" stop-color="#ffd166" stop-opacity="0.28"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+  <radialGradient id="bloom-teal"><stop offset="0" stop-color="#e8ffd8" stop-opacity="0.7"/><stop offset="0.3" stop-color="#7fe0c8" stop-opacity="0.22"/><stop offset="1" stop-color="#5fd0c0" stop-opacity="0"/></radialGradient>
+  <radialGradient id="fly"><stop offset="0" stop-color="#fffbe0"/><stop offset="0.25" stop-color="#ffe08a" stop-opacity="0.8"/><stop offset="1" stop-color="#ffc94d" stop-opacity="0"/></radialGradient>
   <radialGradient id="halo"><stop offset="0" stop-color="#b48cff" stop-opacity="0.55"/><stop offset="1" stop-color="#7c4dff" stop-opacity="0"/></radialGradient>
   <linearGradient id="u-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d9ff"/><stop offset="1" stop-color="#a77bff"/></linearGradient>
   <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
@@ -43,10 +44,10 @@ function scene(s: number, x: number, y: number, skyH: number) {
     const r = p.size > 1 ? 1.5 : 1;
     return `<circle cx="${((p.x / 100) * OG_W).toFixed(1)}" cy="${((p.y / 100) * skyH).toFixed(1)}" r="${r}" fill="#fff" opacity="${p.o}"/>`;
   }).join('');
-  const lights = candles.map(([cx, top, w]) => `
-    <ellipse cx="${cx}" cy="${top + w * 2.2}" rx="${w * 6 + 20}" ry="${w * 2.2 + 8}" fill="url(#glow)"/>
-    <circle cx="${cx}" cy="${top - w * 0.5}" r="${w * 3 + 10}" fill="url(#glow-gold)"/>
-    <ellipse cx="${cx}" cy="${top - w * 0.55}" rx="${w * 0.32 + 1.5}" ry="${w * 0.8 + 3}" fill="url(#flame)"/>`).join('');
+  const lights = flowers.map(([cx, cy, r], i) => `
+    <circle cx="${cx}" cy="${cy}" r="${r * 5 + 12}" fill="url(#bloom-amber)" opacity="0.8"/>
+    <circle cx="${cx}" cy="${cy}" r="${r * 4 + 10}" fill="url(#bloom-${i % 4 === 2 ? 'teal' : 'gold'})" opacity="0.6"/>`).join('')
+    + fireflies.filter((_, i) => i % 2 === 0).map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="10" fill="url(#fly)"/>`).join('');
   const cells = (rx: number) => uCells.map((c) => `<rect x="${c.x}" y="${c.y}" width="${uBox.cell}" height="${uBox.cell}" rx="${rx}"/>`).join('');
   return `${sky}<g transform="translate(${x} ${y}) scale(${s})">
     <ellipse cx="${PW / 2}" cy="${uBox.y + uBox.h * 0.6}" rx="300" ry="240" fill="url(#halo)"/>
@@ -69,7 +70,7 @@ const render = async (bg: Buffer, svg: string) => {
   return sharp(bg).composite([{ input: Buffer.from(over) }]).jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer();
 };
 
-/** The home card: the title and pill in the sky, the U on the hill, the candle path below. */
+/** The home card: the title and pill in the sky, the U on the hill, the flower path below. */
 export async function homeCard() {
   const s = 0.56, x = Math.round(OG_W / 2 - (PW * s) / 2), y = -40;
   return render(await plate(s, x, y), `

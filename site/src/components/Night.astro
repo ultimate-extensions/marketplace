@@ -1,8 +1,8 @@
 ---
-// The landing night scene: a painted plate (no stars, unlit candles) with live layers
-// on top. One SVG on the plate's 2560 × 1440 grid holds the U, the orbit with its
-// category modules, and the candle lights; the stars are CSS dots.
-import { W, H, candles, uCells, uBox, orbit, modules, stars } from '../lib/night';
+// The landing night scene: a painted plate (no stars, dimly glowing flowers) with live
+// layers on top. One SVG on the plate's 2560 × 1440 grid holds the U, the orbit with its
+// category modules, the flower glow and the fireflies; the stars are CSS dots.
+import { W, H, flowers, fireflies, uCells, uBox, orbit, modules, stars } from '../lib/night';
 import { categories } from '../lib/data';
 import { icons } from '../lib/icons';
 const ids = ['phone', 'code-and-reviews', 'agents', 'workflow', 'usage-and-costs', 'appearance'];
@@ -19,11 +19,12 @@ const sky = stars(110);
     <source type="image/avif" srcset="/hero/night-960.avif 960w, /hero/night-1600.avif 1600w, /hero/night-2560.avif 2560w" sizes="max(100vw, 178svh)" />
     <img src="/hero/night-1600.webp" srcset="/hero/night-960.webp 960w, /hero/night-1600.webp 1600w, /hero/night-2560.webp 2560w" sizes="max(100vw, 178svh)" width={W} height={H} alt="" fetchpriority="high" decoding="async" />
   </picture>
-  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="group" aria-label="Ultimate on a hill at night, with a candle path and an orbit of extension categories">
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="group" aria-label="Ultimate on a hill at night, with glowing flowers along the path and an orbit of extension categories">
     <defs>
-      <radialGradient id="glow"><stop offset="0" stop-color="#ffb347" stop-opacity="0.75" /><stop offset="0.35" stop-color="#ff9a2e" stop-opacity="0.28" /><stop offset="1" stop-color="#ff8a1e" stop-opacity="0" /></radialGradient>
-      <radialGradient id="glow-gold"><stop offset="0" stop-color="#ffe08a" stop-opacity="0.7" /><stop offset="0.4" stop-color="#ffd166" stop-opacity="0.22" /><stop offset="1" stop-color="#ffd166" stop-opacity="0" /></radialGradient>
-      <radialGradient id="flame" cx="0.5" cy="0.7" r="0.6"><stop offset="0" stop-color="#fffbe6" /><stop offset="0.45" stop-color="#ffd27a" /><stop offset="1" stop-color="#ff9a2e" stop-opacity="0" /></radialGradient>
+      <radialGradient id="bloom-amber"><stop offset="0" stop-color="#ffb347" stop-opacity="0.6" /><stop offset="0.3" stop-color="#ff9a2e" stop-opacity="0.22" /><stop offset="1" stop-color="#ff8a1e" stop-opacity="0" /></radialGradient>
+      <radialGradient id="bloom-gold"><stop offset="0" stop-color="#fff0b0" stop-opacity="0.85" /><stop offset="0.3" stop-color="#ffd166" stop-opacity="0.28" /><stop offset="1" stop-color="#ffd166" stop-opacity="0" /></radialGradient>
+      <radialGradient id="bloom-teal"><stop offset="0" stop-color="#e8ffd8" stop-opacity="0.7" /><stop offset="0.3" stop-color="#7fe0c8" stop-opacity="0.22" /><stop offset="1" stop-color="#5fd0c0" stop-opacity="0" /></radialGradient>
+      <radialGradient id="fly"><stop offset="0" stop-color="#fffbe0" /><stop offset="0.25" stop-color="#ffe08a" stop-opacity="0.8" /><stop offset="1" stop-color="#ffc94d" stop-opacity="0" /></radialGradient>
       <radialGradient id="halo"><stop offset="0" stop-color="#b48cff" stop-opacity="0.55" /><stop offset="1" stop-color="#7c4dff" stop-opacity="0" /></radialGradient>
       <linearGradient id="u-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d9ff" /><stop offset="1" stop-color="#a77bff" /></linearGradient>
       <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14" /></filter>
@@ -50,12 +51,20 @@ const sky = stars(110);
       </a>
     ))}
 
-    <g class="candles" aria-hidden="true">
-      {candles.map(([x, top, w], i) => (
-        <g style={`--d:${(-i * 0.73).toFixed(2)}s;--t:${(2.6 + (i % 4) * 0.45).toFixed(2)}s`}>
-          <ellipse cx={x} cy={top + w * 2.2} rx={w * 6 + 20} ry={w * 2.2 + 8} fill="url(#glow)" class="pool" />
-          <circle cx={x} cy={top - w * 0.5} r={w * 3 + 10} fill="url(#glow-gold)" class="aura" />
-          <ellipse cx={x} cy={top - w * 0.55} rx={w * 0.32 + 1.5} ry={w * 0.8 + 3} fill="url(#flame)" class="flame" />
+    <g class="blooms" aria-hidden="true">
+      {flowers.map(([x, y, r], i) => (
+        <g style={`--d:${(-i * 1.37).toFixed(2)}s;--t:${(4.5 + (i % 5) * 0.9).toFixed(2)}s`}>
+          <circle cx={x} cy={y} r={r * 5 + 12} fill="url(#bloom-amber)" class="warm" />
+          <circle cx={x} cy={y} r={r * 4 + 10} fill={`url(#bloom-${i % 4 === 2 ? 'teal' : 'gold'})`} class="cool" />
+        </g>
+      ))}
+    </g>
+    <g class="fireflies" aria-hidden="true">
+      {fireflies.map(([x, y, r], i) => (
+        <g transform={`translate(${x} ${y})`}>
+          <g class="fly" style={`--r:${r}px;--d:${(-i * 2.3).toFixed(1)}s;--t:${(11 + (i % 4) * 2.5).toFixed(1)}s;--f:${(3.2 + (i % 3) * 1.1).toFixed(1)}s`}>
+            <circle r="9" fill="url(#fly)" />
+          </g>
         </g>
       ))}
     </g>

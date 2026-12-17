@@ -149,12 +149,12 @@ h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
 @container (max-aspect-ratio: 46 / 100) { .night-plate { --orbit-s: 0.610; } }
 @container (max-aspect-ratio: 44 / 100) { .night-plate { --orbit-s: 0.580; } }
 @container (max-aspect-ratio: 42 / 100) { .night-plate { --orbit-s: 0.549; } }
-/* The title and the counts sit on the dark grass at the bottom, under the candles. */
+/* The title and the counts sit on the dark grass at the bottom, under the flowers. */
 .hero-copy { position: absolute; inset: auto 0 0; z-index: 5; pointer-events: none; text-align: center; padding: 0 1.25rem clamp(0.75rem, 3svh, 1.75rem); }
 .hero-copy h1 { font: 600 clamp(1.5rem, min(4.5vw, 4.5svh), 2.6rem)/1.1 var(--font-mono); letter-spacing: -0.03em; text-shadow: 0 2px 24px #020c2b; }
 .hero-copy .stats { justify-content: center; margin-top: 0.5rem; }
 .hero-copy .stats span { text-shadow: 0 1px 10px #020c2b; }
-/* A phone in landscape has no room under the candles: the title and counts move out of view. */
+/* A phone in landscape has no room under the flowers: the title and counts move out of view. */
 @media (max-height: 500px) { .hero-copy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); padding: 0; } }
 .intro-lead { color: var(--muted-foreground); font-size: 1.05rem; text-align: center; max-width: 36em; margin: 1.5rem auto 0.5rem; }
 .night-stars { position: absolute; inset: 0 0 auto; height: 62%; z-index: 1; pointer-events: none; }
@@ -171,16 +171,30 @@ h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
 .mod:hover .brk, .mod:hover .ico, .mod:focus-visible .brk, .mod:focus-visible .ico { stroke: #fff; }
 .mod:focus-visible { outline: none; }
 .mod:focus-visible .box { stroke: #b98cff; stroke-width: 4; }
-.candles .pool, .candles .aura { mix-blend-mode: screen; }
+.blooms circle, .fireflies { mix-blend-mode: screen; }
+.blooms circle { transform-box: fill-box; transform-origin: center; }
+.blooms .cool { opacity: 0.35; }
+.fly { transform-box: view-box; }
 @media (prefers-reduced-motion: no-preference) {
-  .candles g > * { animation: candle var(--t) ease-in-out var(--d) infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
-  .candles .flame { animation-name: flame; }
+  .blooms .warm { animation: bloom var(--t) ease-in-out var(--d) infinite alternate; }
+  .blooms .cool { animation: bloom-cool var(--t) ease-in-out var(--d) infinite alternate; }
+  .fly { animation: drift var(--t) linear var(--d) infinite, glint var(--f) ease-in-out var(--d) infinite alternate; }
   .night-stars .g1 { animation: twinkle 5s ease-in-out infinite alternate; }
   .night-stars .g2 { animation: twinkle 7s ease-in-out -3s infinite alternate; }
   .u-glow { animation: u-breathe 6s ease-in-out infinite alternate; }
 }
-@keyframes candle { 0% { opacity: 0.8; filter: hue-rotate(0deg); } 35% { opacity: 1; } 60% { opacity: 0.86; filter: hue-rotate(12deg); } 100% { opacity: 0.95; filter: hue-rotate(4deg); } }
-@keyframes flame { 0% { opacity: 0.9; transform: scale(1, 1); } 40% { opacity: 1; transform: scale(0.92, 1.08); } 70% { opacity: 0.85; transform: scale(1.05, 0.95); } 100% { opacity: 1; transform: scale(0.97, 1.04); } }
+/* A bloom breathes: the amber light swells while the gold (or teal) light fades, and back. */
+@keyframes bloom { from { opacity: 1; transform: scale(1.06); } to { opacity: 0.55; transform: scale(0.92); } }
+@keyframes bloom-cool { from { opacity: 0.25; } to { opacity: 0.95; } }
+/* A firefly drifts in a small, uneven loop and fades in and out. */
+@keyframes drift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(var(--r), calc(var(--r) * -0.6)); }
+  50% { transform: translate(calc(var(--r) * 0.3), calc(var(--r) * -1.2)); }
+  75% { transform: translate(calc(var(--r) * -0.8), calc(var(--r) * -0.4)); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes glint { 0%, 30% { opacity: 0; } 70%, 100% { opacity: 1; } }
 @keyframes twinkle { to { opacity: calc(var(--o) * 0.35); } }
 @keyframes u-breathe { from { opacity: 0.75; } to { opacity: 1; } }
 
