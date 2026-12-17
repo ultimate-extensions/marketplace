@@ -12,20 +12,17 @@ const showUpdated = !same(updated.slice(0, 4), newest.slice(0, 4));
 ---
 <Base title="Ultimate Extensions" description="Find, install and publish extensions for Ultimate. A community catalogue, listed automatically from GitHub.">
   <section class="hero-night">
-    <div class="wrap hero">
-      <div>
-        <h1>Extensions for Ultimate</h1>
-        <p class="lead">Find, install and publish extensions for your Ultimate. Listed automatically from GitHub. Checked against each Ultimate release.</p>
-        <Search />
-        <p class="stats">
-          <span><b>{n}</b> extension{n === 1 ? '' : 's'}</span>
-          <span><b>{authors.size}</b> author{authors.size === 1 ? '' : 's'}</span>
-          <span>works with Ultimate <b class="ok">{pinnedShort}</b></span>
-        </p>
-      </div>
-    </div>
-    <Night />
+    <h1 class="hero-title">Extensions for Ultimate</h1>
+    <Night><div class="plate-search"><Search /></div></Night>
   </section>
+  <div class="wrap intro">
+    <p class="lead">Find, install and publish extensions for your Ultimate. Listed automatically from GitHub. Checked against each Ultimate release.</p>
+    <p class="stats">
+      <span><b>{n}</b> extension{n === 1 ? '' : 's'}</span>
+      <span><b>{authors.size}</b> author{authors.size === 1 ? '' : 's'}</span>
+      <span>works with Ultimate <b class="ok">{pinnedShort}</b></span>
+    </p>
+  </div>
   <div class="wrap">
     <nav class="chips" aria-label="Categories">
       {categories.map((c) => <a href={`/c/${c.id}/`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[c.id]} />{c.label}<span>{inCategory(c.id).length}</span></a>)}
