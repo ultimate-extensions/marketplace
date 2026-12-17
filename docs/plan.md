@@ -4,7 +4,7 @@ Conversation #211832, for @ultimate (#181196). Assessment only. Nothing was buil
 
 ## Verdict
 
-The plan is doable and cheap to run. The hard part is not the website. The hard part is compatibility: Ultimate's extension API changes many times per month and has no version number. Copy BB's model (no PR, a crawler, two frozen catalogue documents, install counts from the app). Add a nightly compatibility check, which none of the examples has. Start it as a community marketplace, and ask upstream for "official" status with a working MVP in hand.
+The plan is doable and cheap to run. The hard part is not the website. The hard part is compatibility: Ultimate's extension API changes many times per month and has no version number. Copy BB's model (no PR, a crawler, two frozen catalogue documents, install counts from the app). Add a weekly compatibility check against the latest Ultimate release, which none of the examples has. Start it as a community marketplace, and ask upstream for "official" status with a working MVP in hand.
 
 ## Reference table
 
@@ -115,8 +115,8 @@ This is the part none of the examples solves for an API that changes this fast.
   - With upstream: a one-line constant plus a rule in AGENTS.md ("a breaking SDK change bumps `sdkLevel` and adds a line to `docs/extensions/changes.md`").
   - Without upstream: the registry keeps a table from Ultimate release tags to levels, written by us when we see a break. That works but lags. This is the main reason to ask upstream.
 - **Ranges.** Each release declares `"sdk": ">=3 <5"`. The in-app browser shows only fitting releases and installs the newest that fits, like Obsidian's `versions.json`.
-- **Nightly CI.** Every listed extension is checked against the newest release tag and against main. Results go to `compat.json` with three states: works, broken on main, broken on latest release.
-- **Badges.** The site and the app show "Works with 2026.12", "Breaks on main" or "Broken on latest". The author gets a GitHub issue, opened automatically on the first red night.
+- **Weekly CI.** Every listed extension is checked against the newest release tag, once a week and on each new Ultimate release. It does not check main (decision of 2026-12-17: monitoring stays small and cheap). Results go to `compat.json` with two states: works and broken on latest release.
+- **Badges.** The site and the app show "Works with 2026.12" or "Broken on latest". The author gets a GitHub issue, opened automatically on the first red run.
 - **Deprecation window.** An extension broken on the latest release for 30 days is hidden from search. After 90 days it moves to `removed.json` as "unmaintained". A new release brings it back.
 - **The frozen catalogue.** Keep `catalogue/v1.json` frozen and add `v2.json` beside it, as BB does. Old Ultimate builds keep reading v1.
 - **Migration notes.** A `changes.md` per SDK level, with a before and after for each break. An agent can then run "fix my extension for level 5". This turns Ultimate's fast change rate into a chore an agent does, not a reason to leave.
@@ -161,7 +161,7 @@ This is the part none of the examples solves for an API that changes this fast.
 | --- | --- | --- | --- |
 | 0. Decide | Name, domain (with his yes), community or official, the upstream question sent | 0 | days |
 | 1. MVP | Registry repo with `ultimate.json`, crawler, `check-extension` CI, catalogue v1, the user's ~25 extensions listed. A static site with search, categories and pages. The in-app `marketplace` extension with install, uninstall, update, pin and hash check. GitHub download counts. | 4–5 | 2–3 weeks |
-| 2. Survival | Nightly compat CI against release and main, badges, issues to authors, the deprecation window, `changes.md` migration notes, the `sdkLevel` table (ours, or upstream's constant) | 3 | 2 weeks |
+| 2. Survival | Weekly compat CI against the latest release, badges, issues to authors, the deprecation window, `changes.md` migration notes, the `sdkLevel` table (ours, or upstream's constant) | 3 | 2 weeks |
 | 3. Trust and stats | Opt-in install ping on a Worker, permission manifest checks, the block list in the app, the Verified badge process, artifact attestations | 3 | 2–3 weeks |
 | 4. Growth | Author pages, a "publish" skill so an agent lists an extension, collections, RSS, the `ultimate ext` CLI in upstream if it agrees | 2–3 | ongoing |
 
@@ -181,7 +181,7 @@ Expected total: about $1–2 per month, the domain only.
 ## Risks
 
 - **Upstream consent.** Without the maintainer, the marketplace is community, `sdkLevel` lags behind, and the CLI can't go into `cli/`. With one author making 90% of commits, one conversation decides it. What the user sees: a "community" label, and badges a day late.
-- **Change rate.** At least ten breaks in two months. Without migration notes and nightly CI, most listings will rot within a quarter. What the user sees: red badges, and authors who leave.
-- **Maintenance load.** The crawler and nightly CI run by themselves. The load that stays is takedown reports and Verified reviews. A scheduled `@checker` can watch the crawl report and wake @ultimate only on failures.
+- **Change rate.** At least ten breaks in two months. Without migration notes and compat CI, most listings will rot within a quarter. What the user sees: red badges, and authors who leave.
+- **Maintenance load.** The crawler and the compat CI run by themselves. The load that stays is takedown reports and Verified reviews. A scheduled `@checker` can watch the crawl report and wake @ultimate only on failures.
 - **Security.** Full-rights code from strangers. A bad listing harms users and the name. Hash pinning, the "not reviewed" line, the block list and a fast takedown are the floor.
 - **Small audience.** Ultimate has 680 stars. The marketplace must be worth it with 30 extensions, not 3,000. Phase 1 stays small for that reason.

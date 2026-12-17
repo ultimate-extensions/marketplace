@@ -4,7 +4,7 @@ This folder builds the catalogue for Ultimate Extensions. The contract is in [do
 
 ## What it does
 
-The crawler reads GitHub. It finds repos with the topic `ultimate-extension`. It checks each release. It writes four files (the nightly check adds `compat.json` and `removed.json`):
+The crawler reads GitHub. It finds repos with the topic `ultimate-extension`. It checks each release. It writes four files (the compatibility check adds `compat.json` and `removed.json`):
 
 - `catalogue/v1.json` lists the extensions.
 - `stats.json` holds the download counts and, when known, the install counts.
@@ -53,27 +53,26 @@ For each new release, the crawler asks `GET /repos/{owner}/{repo}/attestations/s
 
 The crawler asks once for each release. `templates/release.yml` makes the attestation with `actions/attest-build-provenance@v2`.
 
-## Nightly check
+## Compatibility check
 
-The nightly check runs once a day. It reads `out/catalogue/v1.json`. For each extension, it picks the version that fits the API level of the newest Ultimate release. It type-checks that version against the release and against Ultimate main. It never runs extension code.
+The compatibility check runs once a week and on each new Ultimate release. It reads `out/catalogue/v1.json`. For each extension, it picks the version that fits the API level of the newest Ultimate release. It type-checks that version against that release only. It never runs extension code.
 
 It writes two files:
 
-- `compat.json` holds the state of each extension: `works`, `broken-main` or `broken-release`.
+- `compat.json` holds the state of each extension: `works` or `broken-release`. An old `broken-main` reads as `works`.
 - `removed.json` lists the extensions that stayed `broken-release` for 90 days.
 
 After 30 days with `broken-release`, the extension is `hidden`. The crawler leaves out a removed version and all older versions. A newer version brings the extension back.
 
-The check opens one issue in the author's repo on the first red night. It comments and closes the issue on the first green night. It needs the repo secret `ISSUES_TOKEN`: a token that can open issues in public repos. Without it, the check only logs what it would do.
+The check opens one issue in the author's repo on the first red run. It comments and closes the issue on the first green run. The 30 and 90 days count from the first red run. It needs the repo secret `ISSUES_TOKEN`: a token that can open issues in public repos. Without it, the check only logs what it would do.
 
 ```sh
 GITHUB_TOKEN=$(gh auth token) \
-ULTIMATE_RELEASE_CLONE=/path/to/release ULTIMATE_MAIN_CLONE=/path/to/main \
-RELEASE_TAG=v2026.12.1 MAIN_COMMIT=9db6a888d \
-node registry/src/nightly.ts out
+ULTIMATE_RELEASE_CLONE=/path/to/release RELEASE_TAG=v2026.12.1 \
+node registry/src/compatibility.ts out
 ```
 
-The check reuses a result when the sha256, the release tag and the main commit are the same.
+The check reuses a result when the sha256 and the release tag are the same.
 
 ## Test
 
@@ -93,6 +92,6 @@ pnpm check
 - `blocked.json` is the block list source (see Block list).
 - `builtins.json` lists the built-in extension names. Make it again with `node registry/src/builtins.ts <ultimate clone>` when `pinned` changes.
 - `templates/release.yml` is the release workflow for authors. They copy it to their repo.
-- `src/nightly.ts` is the nightly check.
-- `.github/workflows/nightly.yml` runs the nightly check at 03:30 UTC. Then it starts the crawl workflow to rebuild the site.
-- `.github/workflows/crawl.yml` runs the crawler every 30 minutes and pushes the output to the `catalogue` branch.
+- `src/compatibility.ts` is the compatibility check.
+- `.github/workflows/compatibility.yml` runs the compatibility check on Monday at 03:30 UTC. Then it starts the crawl workflow to rebuild the site.
+- `.github/workflows/crawl.yml` runs the crawler every 30 minutes and pushes the output to the `catalogue` branch. When Ultimate has a release newer than the one in `compat.json`, it also starts the compatibility check.

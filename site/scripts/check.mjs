@@ -21,6 +21,7 @@ if (compatPath) {
   if (!compat.extensions || !compat.release?.tag) errors.push('compat.json: extensions or release.tag missing');
   for (const [id, c] of Object.entries(compat.extensions ?? {})) {
     if (!ids.has(id)) errors.push(`compat.json: unknown id ${id}`);
+    // broken-main is an old state from before the check dropped main; it reads as works.
     if (!['works', 'broken-main', 'broken-release'].includes(c.state)) errors.push(`compat.json: ${id}: bad state ${c.state}`);
   }
 }

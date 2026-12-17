@@ -13,6 +13,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   crawl:
@@ -51,6 +52,20 @@ jobs:
             git fetch --depth=1 origin catalogue
             git archive FETCH_HEAD | tar -x -C out
           fi
+
+      # A cheap check: when Ultimate has a release newer than the one in compat.json, start the compatibility check.
+      - name: Start the compatibility check on a new Ultimate release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(git ls-remote --tags --refs https://github.com/HazAT/ultimate 'v*' | sed 's|.*refs/tags/||' | sort -V | tail -n 1)
+          checked=$(node -p "try { require('./out/compat.json').release.tag } catch { '' }")
+          echo "Newest release: ${tag:-none}. Checked: ${checked:-none}."
+          [ -n "$tag" ] && [ "$tag" != "$checked" ] || exit 0
+          # Start it at most once in 6 hours, so a failing check does not run every 30 minutes.
+          last=$(gh run list --repo "${{ github.repository }}" --workflow compatibility.yml --limit 1 --json createdAt --jq '.[0].createdAt // ""')
+          if [ -n "$last" ] && [ $(( $(date +%s) - $(date -d "$last" +%s) )) -lt 21600 ]; then echo "A check started at $last."; exit 0; fi
+          gh workflow run compatibility.yml --repo "${{ github.repository }}"
 
       - name: Crawl
         env:

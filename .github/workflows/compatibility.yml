@@ -1,8 +1,10 @@
-name: Nightly compatibility
+name: Compatibility
 
+# Checks every listing against the newest Ultimate release tag, never main.
+# It runs weekly. The Crawl starts it when Ultimate publishes a new release.
 on:
   schedule:
-    - cron: '30 3 * * *'
+    - cron: '30 3 * * 1'
   workflow_dispatch:
 
 concurrency:
@@ -14,7 +16,7 @@ permissions:
   actions: write
 
 jobs:
-  nightly:
+  compatibility:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -38,21 +40,8 @@ jobs:
           ref: ${{ steps.latest.outputs.tag }}
           path: ultimate-release
 
-      - name: Check out Ultimate main
-        uses: actions/checkout@v4
-        with:
-          repository: HazAT/ultimate
-          ref: main
-          path: ultimate-main
-
-      - name: Install Ultimate (release)
+      - name: Install Ultimate
         working-directory: ultimate-release
-        run: |
-          corepack enable
-          pnpm install --frozen-lockfile
-
-      - name: Install Ultimate (main)
-        working-directory: ultimate-main
         run: |
           corepack enable
           pnpm install --frozen-lockfile
@@ -71,11 +60,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUES_TOKEN: ${{ secrets.ISSUES_TOKEN }}
           ULTIMATE_RELEASE_CLONE: ${{ github.workspace }}/ultimate-release
-          ULTIMATE_MAIN_CLONE: ${{ github.workspace }}/ultimate-main
           RELEASE_TAG: ${{ steps.latest.outputs.tag }}
-        run: |
-          export MAIN_COMMIT=$(git -C ultimate-main rev-parse --short=9 HEAD)
-          node registry/src/nightly.ts out
+        run: node registry/src/compatibility.ts out
 
       - name: Publish to the catalogue branch
         working-directory: out
@@ -85,7 +71,7 @@ jobs:
           git config user.name "ultimate-extensions-bot"
           git config user.email "bot@users.noreply.github.com"
           git add -A
-          git commit -q -m "Nightly $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git commit -q -m "Compatibility $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" catalogue
 
       - name: Rebuild the site

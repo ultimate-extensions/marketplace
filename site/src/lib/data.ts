@@ -33,19 +33,20 @@ const read = (name: string) => {
 export const catalogue: Catalogue = read('v1.json');
 export const stats: Stats = read('stats.json');
 
-export type CompatState = 'works' | 'broken-main' | 'broken-release';
+export type CompatState = 'works' | 'broken-release';
 export type CompatEntry = {
   version: string; state: CompatState; checkedAt: string; redSince: string | null; hidden: boolean;
-  release: { ok: boolean; output?: string }; main: { ok: boolean; output?: string };
+  release: { ok: boolean; output?: string };
   issue: { repo: string; number: number; url: string } | null;
 };
-type CompatFile = {
-  generatedAt: string; release: { tag: string; level: number }; main: { commit: string; level: number };
-  extensions: Record<string, CompatEntry>;
-};
-// The nightly check writes compat.json. Until its first run the file is missing: no entries.
+type CompatFile = { generatedAt: string; release: { tag: string; level: number }; extensions: Record<string, CompatEntry> };
+// The compatibility check writes compat.json. Until its first run the file is missing: no entries.
+// An older file can say `broken-main`: that version worked on the release, so it reads as `works`.
 const readCompat = (): CompatFile | null => {
-  try { return read('compat.json'); } catch { return null; }
+  let file: CompatFile;
+  try { file = read('compat.json'); } catch { return null; }
+  for (const e of Object.values(file.extensions ?? {})) if ((e.state as string) === 'broken-main') e.state = 'works';
+  return file;
 };
 export const compatFile = readCompat();
 export const compatOf = (id: string): CompatEntry | undefined => compatFile?.extensions?.[id];
@@ -199,7 +200,6 @@ export const badgeOf = (e: Extension): Badge => {
   const c = compatOf(e.id);
   const tag = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned);
   if (c?.state === 'works') return { tone: 'ok', label: `Works with ${tag}` };
-  if (c?.state === 'broken-main') return { tone: 'warn', label: 'Breaks on main' };
   if (c?.state === 'broken-release') return { tone: 'bad', label: 'Broken on latest' };
   return worksWithPinned(e) ? { tone: 'ok', label: `Works with ${pinnedShort}` } : { tone: 'warn', label: `Not checked for ${pinnedShort}` };
 };

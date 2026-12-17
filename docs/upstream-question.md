@@ -8,7 +8,7 @@ Maros approved this text on 2026-12-16 (#55, card 46). **Do not send it** until 
 
 Hi Daniel,
 
-I built a community catalogue for Ultimate extensions: ultimate-extensions.pages.dev. Authors add the topic `ultimate-extension` to a repo and push a version tag. A crawler type-checks each release against the latest Ultimate release and lists it. A nightly check also tests every listing against main, and authors get an issue when it breaks. Users can browse and install extensions from a Market tab inside Ultimate, with a sha256 check. 29 extensions are listed now.
+I built a community catalogue for Ultimate extensions: ultimate-extensions.pages.dev. Authors add the topic `ultimate-extension` to a repo and push a version tag. A crawler type-checks each release against the latest Ultimate release and lists it. A weekly check tests every listing against the latest release again, and authors get an issue when it breaks. Users can browse and install extensions from a Market tab inside Ultimate, with a sha256 check. 29 extensions are listed now.
 
 It is labelled "Community catalogue" today. I have two questions:
 
