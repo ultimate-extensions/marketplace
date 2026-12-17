@@ -82,7 +82,12 @@ h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
   --accent: oklch(0.35 0.06 280 / 0.6); --brand: oklch(0.78 0.14 300); --ring: oklch(0.74 0.13 300 / 0.5);
   position: relative; overflow: hidden; color: var(--foreground);
   background: #030e2e;
+  /* The hero fills the screen under the sticky header: text on top, the scene in what is left. */
+  --hdr: 58px;
+  display: flex; flex-direction: column;
+  min-height: calc(100vh - var(--hdr)); min-height: calc(100svh - var(--hdr));
 }
+@media (max-width: 640px) { .hero-night { --hdr: 120px; } }
 .hero { position: relative; z-index: 2; padding: 2.5rem 0 0; text-align: center; }
 .hero > div { max-width: 44rem; margin-inline: auto; }
 .hero .search { text-align: left; }
@@ -92,15 +97,26 @@ h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
 .hero .search-box input { backdrop-filter: blur(10px); }
 .hero .search-box svg { z-index: 1; }
 @media (min-width: 900px) { .hero { padding-top: 3.5rem; } }
-/* The plate is 16:9. A phone shows its centre at a fixed height; the SVG crops the same way. */
-.night-scene { position: relative; margin-top: -4vw; height: max(56.25vw, 440px); }
-.night-scene img, .night-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.night-scene::before, .night-scene::after { content: ''; position: absolute; inset-inline: 0; z-index: 1; pointer-events: none; }
-.night-scene::before { top: 0; height: 22%; background: linear-gradient(#030e2e, transparent); }
-.night-scene::after { bottom: -1px; height: 18%; background: linear-gradient(transparent, var(--page-bg)); }
+@media (max-height: 700px) { .hero { padding-top: 1.75rem; } }
+/* Phone in landscape: text and scene cannot share one screen, so the scene alone fills it. */
+@media (max-height: 500px) { .night-scene { min-height: calc(100vh - var(--hdr)); min-height: calc(100svh - var(--hdr)); margin-top: 0; } }
+/* The scene box takes the height left under the text (at least 260px on a short screen).
+   The plate box inside is always 16:9 and shown whole: full width, or as tall as the box.
+   The image and the SVG fill the plate box, so every live layer stays on the plate. */
+.night-scene { position: relative; flex: 1 1 0; min-height: min(56.25vw, 260px); margin-top: -2.5rem; container-type: size; display: flex; align-items: flex-end; justify-content: center; }
+.night-plate { position: relative; width: 100%; width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; }
+.night-plate img, .night-plate svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.night-plate::before, .night-plate::after { content: ''; position: absolute; inset-inline: 0; z-index: 1; pointer-events: none; }
+.night-plate::before { top: 0; height: 22%; background: linear-gradient(#030e2e, transparent); }
+/* When the plate is narrower than the screen, its sides fade into the sky. */
+@container (min-aspect-ratio: 16 / 9) {
+  .night-plate { mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+}
+/* Full-width fade from the night into the page; 18% of the plate's height. */
+.night-scene::after { content: ''; position: absolute; inset: auto 0 -1px; z-index: 3; pointer-events: none; height: min(10.125cqw, 18cqh); background: linear-gradient(transparent, var(--page-bg)); }
 /* Light theme: the night ends in a clean edge, not a grey fade. */
-:root[data-theme='light'] .night-scene::after { height: 10%; background: linear-gradient(transparent, #030a24); }
-.night-scene svg { z-index: 2; }
+:root[data-theme='light'] .night-scene::after { height: min(5.6cqw, 10cqh); background: linear-gradient(transparent, #030a24); }
+.night-plate svg { z-index: 2; }
 .hero-night > .wrap { z-index: 3; }
 .night-stars { position: absolute; inset: 0 0 auto; height: 62%; z-index: 1; pointer-events: none; }
 .night-stars i { position: absolute; width: 1px; height: 1px; border-radius: 50%; background: #fff; opacity: var(--o); }

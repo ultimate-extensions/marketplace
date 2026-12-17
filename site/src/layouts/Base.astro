@@ -32,7 +32,6 @@ const year = new Date().getFullYear();
       try {
         var t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-        else if (matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light';
       } catch (e) {}
     </script>
   </head>
@@ -63,7 +62,7 @@ const year = new Date().getFullYear();
     <script is:inline>
       document.getElementById('theme').addEventListener('click', function () {
         var d = document.documentElement;
-        var light = d.dataset.theme === 'light' || (!d.dataset.theme && matchMedia('(prefers-color-scheme: light)').matches);
+        var light = d.dataset.theme === 'light';
         var next = light ? 'dark' : 'light';
         d.dataset.theme = next;
         try { localStorage.setItem('theme', next); } catch (e) {}
