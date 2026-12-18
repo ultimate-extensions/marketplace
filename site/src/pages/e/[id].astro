@@ -10,9 +10,7 @@ const perms = (e.permissions ?? []).map(explainPermission);
 const dl = downloads(e.id);
 const inst = installs(e.id);
 const inst30 = installs30d(e.id);
-const manual = e.folder
-  ? `curl -L -o ${e.id}.tar.gz ${v.url}\nmkdir -p /tmp/${e.id} && tar -xzf ${e.id}.tar.gz -C /tmp/${e.id}\nmv /tmp/${e.id}/${e.folder} ~/.ultimate/extensions/${e.id}`
-  : `curl -L -o ${e.id}.tar.gz ${v.url}\ntar -xzf ${e.id}.tar.gz -C ~/.ultimate/extensions/`;
+const manual = `curl -L -o ${e.id}.tar.gz ${v.url}\ntar -xzf ${e.id}.tar.gz -C ~/.ultimate/extensions/`;
 const badge = badgeOf(e);
 const c = compatOf(e.id);
 const hidden = isHidden(e.id);
@@ -86,7 +84,7 @@ const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned)
             <dt>Downloads</dt><dd>{dl.toLocaleString('en')}<span class="note">From GitHub. Bots and CI count too.</span></dd>
             <dt>Author</dt><dd><a href={e.author.url}>{e.author.login}</a></dd>
             <dt>License</dt><dd>{e.license ?? 'See repo'}</dd>
-            {e.folder && <><dt>Id</dt><dd>{e.id}<span class="note">Another repo listed "{e.folder}" first. This one installs into <code>{e.id}/</code>.</span></dd></>}
+            {e.folder && <><dt>Id</dt><dd>{e.id}<span class="note">Another repo listed "{e.folder}" first. Both install into <code>{e.folder}/</code>, so only one can be installed.</span></dd></>}
             <dt>Updated</dt><dd>{fmtDate(e.updatedAt)}</dd>
             <dt>Size</dt><dd>{fmtSize(v.size)}</dd>
             <dt>Source</dt><dd><a href={`https://github.com/${e.repo}/tree/${v.tag}/${e.path}`} style="text-decoration:underline">{e.repo}</a></dd>

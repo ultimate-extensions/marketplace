@@ -30,7 +30,7 @@ const manifest = `{
       <h2>Any folder, any repo</h2>
       <p>Your extension can live in <code>&lt;id&gt;/</code>, in <code>extensions/&lt;id&gt;/</code> or in any <code>.ultimate/extensions/&lt;id&gt;/</code>. That includes <code>home/.ultimate/extensions/&lt;id&gt;/</code> in a dotfiles repo. The tag <code>&lt;id&gt;/vX.Y.Z</code> names the folder. Exactly one folder with that name may match.</p>
       <p>Add a license. A repo with no license is not listed, because others may not legally copy your code. The repo license covers the whole repo, so pick one that you accept for your dotfiles too. You can also set <code>"license"</code> in <code>ultimate.json</code>.</p>
-      <p>When another repo listed your id first, your extension lists as <code>&lt;owner&gt;-&lt;id&gt;</code> and installs into a folder with that name.</p>
+      <p>When another repo listed your id first, your extension lists as <code>&lt;owner&gt;-&lt;id&gt;</code>. It still installs into <code>&lt;id&gt;/</code>, so a user can install only one of the two. Pick a name that nobody uses yet.</p>
 
       <h2>1. Add a manifest (optional)</h2>
       <p>Put <code>ultimate.json</code> next to your <code>README.md</code>, in the extension folder. Without it, the crawler takes the name from your README heading, the description from its first sentence and the version from the tag. The category is then <code>workflow</code>, and the page shows the permissions as "Detected" from a scan of your code.</p>

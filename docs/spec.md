@@ -73,7 +73,9 @@ Exactly one folder may match. No match, or more than one, rejects the release wi
 
 ### Id clashes
 
-The first repo to list an id keeps it. A later repo with the same folder name lists as `<owner>-<id>` (the owner in lower case). Its catalogue entry has `"folder": "<id>"`, the folder name inside the archive. The app installs it into `~/.ultimate/extensions/<owner>-<id>/`. The lock file and the install counter use `<owner>-<id>`. A clash whose `<owner>-<id>` is not a valid id, or is taken too, is rejected.
+The first repo to list an id keeps it. A later repo with the same folder name lists as `<owner>-<id>` (the owner in lower case). Its catalogue entry has `"folder": "<id>"`, the folder name inside the archive. The catalogue, the page URL, the lock file key and the install counter use `<owner>-<id>`.
+
+The app installs it into `~/.ultimate/extensions/<id>/`, the archive's folder, with `"folder": "<id>"` in its lock entry. Ultimate loads an extension only when its `name` equals its folder (`server/extensions.ts`), and the archive is the author's code with a fixed sha256, so it cannot be renamed. A user can therefore install only one of two clashing extensions. The app refuses the second with a clear message. A clash whose `<owner>-<id>` is not a valid id, or is taken too, is rejected.
 
 ## Checks per release
 
