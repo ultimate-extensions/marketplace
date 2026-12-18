@@ -45,7 +45,7 @@ Put it in the extension folder. Fill it like this, then show it and ask the auth
 - `name`: the README's `# heading`, else the id in title case. 1–40 characters.
 - `description`: the README's first sentence. 10–140 characters.
 - `version`: the next version. Read the existing tags with `git tag -l '<id>/v*'`. A first release is `0.1.0` unless the author asks for another.
-- `sdk`: `>=N`, where N is the extension API level of the latest Ultimate release. Read the levels from https://ultimate-extensions.pages.dev/catalogue/v1.json (`compat.levels`). Use `*` only when the author asks.
+- `sdk`: `>=N`, where N is the extension API level of the latest Ultimate release: the highest `level` in `compat.levels` of https://ultimate-extensions.pages.dev/catalogue/v1.json whose `from` is at or before that release. Use `*` only when the author asks.
 - `category`: ask the author. Show the choices: `agents`, `code-and-reviews`, `docs-and-notes`, `integrations`, `phone`, `usage-and-costs`, `appearance`, `workflow`.
 - `permissions`: scan the code and propose a list. `fetch(` or WebSocket → `network`; `child_process`, `spawn`, `execFile` → `shell`; `node:fs` → `files`; model calls → `models`; `readSecret(…, 'NAME')` → `secrets:NAME`. Ask the author to confirm.
 - `requires`: programs the code runs (`gh`, `docker`, `tar`). Ask when unsure.
@@ -58,7 +58,7 @@ The folder also needs `README.md` whose first line says what the extension does.
 - Find the Ultimate clone: the folder that holds `scripts/check-extension.ts` (often `~/Projects/ultimate` or the folder Ultimate runs from).
 - Find the latest release: `git ls-remote --tags --refs https://github.com/HazAT/ultimate 'v*' | sed 's|.*refs/tags/||' | sort -V | tail -1`.
 - Compare it with the clone's `package.json` version. When the clone is newer (for example it runs `main`), warn that the catalogue checks against the release, and that an API that exists only on `main` fails there.
-- Run `node <clone>/scripts/check-extension.ts <folder>`. When it fails, show the last lines, fix only what the author agrees to, and run it again.
+- Run `node <clone>/scripts/check-extension.ts <folder>` from any folder. Exit 0 is a pass. When it fails, show the last lines, fix only what the author agrees to, and run it again.
 
 ### 6. Scan for secrets
 
@@ -72,7 +72,8 @@ The folder also needs `README.md` whose first line says what the extension does.
 
 ### 8. Make the commit (do not push yet)
 
-- Stage only the extension folder, and the workflow or `LICENSE` when you added them: `git add <folder> [.github/workflows/release.yml] [LICENSE]`.
+- Stage only the extension folder (with its `ultimate.json`), and the workflow or `LICENSE` when you added them: `git add <folder> [.github/workflows/release.yml] [LICENSE]`.
+- For `LICENSE`, use the standard text of the license the author picked, with their name and the year.
 - Show `git diff --cached --stat` and commit with a short message, for example `<id>: publish 0.1.0`.
 
 ### 9. Show the plan and ask for a yes
@@ -94,7 +95,7 @@ After the yes:
 1. `git push origin HEAD` (no force).
 2. `gh repo edit <owner/name> --add-topic ultimate-extension` when the topic is missing.
 3. `git tag <id>/v<version> && git push origin <id>/v<version>`.
-4. With the local build: `gh release create <tag> <id>-<version>.tar.gz --title <tag> --notes "<name> <version>"`. With the workflow: wait for it with `gh run watch` and check that the release has the asset.
+4. With the local build: `gh release create <tag> <id>-<version>.tar.gz --title <tag> --notes "<name> <version>"`. With the workflow: find the run with `gh run list --workflow release.yml --limit 1`, wait with `gh run watch <run id> --exit-status`, and check that the release has the asset (`gh release view <tag>`).
 
 ### 11. Check the listing
 
