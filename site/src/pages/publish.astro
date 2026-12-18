@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { REPO_URL, categories } from '../lib/data';
+const skill = `mkdir -p ~/.ultimate/skills/publish-extension && curl -fsSL https://ultimate-extensions.pages.dev/skills/publish-extension/SKILL.md -o ~/.ultimate/skills/publish-extension/SKILL.md`;
 const manifest = `{
   "id": "pull-requests",
   "name": "Pull requests",
@@ -21,8 +22,18 @@ const manifest = `{
       <h1>Publish an extension</h1>
       <p>You do not submit anything. A crawler finds your repo on GitHub and lists each release that passes the checks. Listings are not reviewed.</p>
 
-      <h2>1. Add a manifest</h2>
-      <p>Put <code>ultimate.json</code> next to your <code>README.md</code>, in the extension folder.</p>
+      <h2>Easiest: ask your Ultimate</h2>
+      <p>Install the publish skill with one command. Then tell your Ultimate "publish my tidewave extension".</p>
+      <pre><code>{skill}</code></pre>
+      <p>The skill finds the extension, writes <code>ultimate.json</code>, checks it against the latest Ultimate release, adds the topic and pushes the tag. It asks you before it pushes anything. <a href="/skills/publish-extension/SKILL.md">Read the skill</a>.</p>
+
+      <h2>Any folder, any repo</h2>
+      <p>Your extension can live in <code>&lt;id&gt;/</code>, in <code>extensions/&lt;id&gt;/</code> or in any <code>.ultimate/extensions/&lt;id&gt;/</code>. That includes <code>home/.ultimate/extensions/&lt;id&gt;/</code> in a dotfiles repo. The tag <code>&lt;id&gt;/vX.Y.Z</code> names the folder. Exactly one folder with that name may match.</p>
+      <p>Add a license. A repo with no license is not listed, because others may not legally copy your code. The repo license covers the whole repo, so pick one that you accept for your dotfiles too. You can also set <code>"license"</code> in <code>ultimate.json</code>.</p>
+      <p>When another repo listed your id first, your extension lists as <code>&lt;owner&gt;-&lt;id&gt;</code> and installs into a folder with that name.</p>
+
+      <h2>1. Add a manifest (optional)</h2>
+      <p>Put <code>ultimate.json</code> next to your <code>README.md</code>, in the extension folder. Without it, the crawler takes the name from your README heading, the description from its first sentence and the version from the tag. The category is then <code>workflow</code>, and the page shows the permissions as "Detected" from a scan of your code.</p>
       <pre><code>{manifest}</code></pre>
       <table>
         <thead><tr><th>Field</th><th>Rule</th></tr></thead>
@@ -36,7 +47,7 @@ const manifest = `{
           <tr><td><code>requires</code></td><td>Optional. Programs or services the extension needs, for example <code>gh</code> or <code>docker</code>.</td></tr>
           <tr><td><code>permissions</code></td><td>Optional. Any of <code>network</code>, <code>shell</code>, <code>files</code>, <code>models</code>, <code>secrets:NAME</code>. Ultimate does not enforce them. The page shows them before install.</td></tr>
           <tr><td><code>screenshots</code></td><td>Optional. Up to 6 paths in the folder (<code>.webp</code>, <code>.png</code>, <code>.jpg</code>, <code>.gif</code>). The first is the card image.</td></tr>
-          <tr><td><code>license</code></td><td>Optional. An SPDX id. The repo license is used when it is missing.</td></tr>
+          <tr><td><code>license</code></td><td>Optional. An SPDX id. The repo license is used when it is missing. One of the two is required.</td></tr>
         </tbody>
       </table>
       <p>The folder needs <code>README.md</code> and <code>server.ts</code> or <code>web.solid.tsx</code>.</p>
@@ -47,7 +58,7 @@ const manifest = `{
       <h2>3. Push a tag</h2>
       <ul>
         <li><code>vX.Y.Z</code> when the repo holds one extension at its root.</li>
-        <li><code>&lt;id&gt;/vX.Y.Z</code> when the repo holds many extensions, each in the folder <code>&lt;id&gt;/</code>.</li>
+        <li><code>&lt;id&gt;/vX.Y.Z</code> for the folder named <code>&lt;id&gt;</code> anywhere the crawler looks (see above).</li>
       </ul>
 
       <h2>4. Publish a release</h2>
@@ -58,9 +69,11 @@ const manifest = `{
       <p>The crawler lists a release when all of these pass:</p>
       <ul>
         <li>The asset exists, unpacks safely and is under 20 MB. It has no absolute paths, no <code>..</code> and no links out of the folder.</li>
-        <li><code>ultimate.json</code> is valid. Its <code>id</code> and <code>version</code> match the tag and the asset name.</li>
+        <li>Exactly one folder matches the tag.</li>
+        <li>The repo or <code>ultimate.json</code> has a license.</li>
+        <li>When <code>ultimate.json</code> exists, it is valid. Its <code>id</code> and <code>version</code> match the tag and the asset name.</li>
         <li>The folder has <code>README.md</code> and <code>server.ts</code> or <code>web.solid.tsx</code>.</li>
-        <li>The <code>id</code> is not a built-in name. No other repo listed it first.</li>
+        <li>The <code>id</code> is not a built-in name.</li>
         <li>The repo, the owner and the <code>id</code> are not in <code>registry/blocked.json</code>.</li>
         <li><code>scripts/check-extension.ts</code> passes against the pinned Ultimate version.</li>
       </ul>

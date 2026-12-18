@@ -388,6 +388,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
 .perms li { display: grid; gap: 0.05rem; font-size: 0.86rem; }
 .perms code { font: 500 0.8rem var(--font-mono); color: var(--warning); }
 .perms span { color: var(--muted-foreground); }
+.panel h2 .perm-kind { margin-left: 0.4rem; padding: 0.05rem 0.4rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.62rem; letter-spacing: 0.06em; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; border-radius: var(--radius); padding: 0.55rem 0.9rem; font-weight: 500; font-size: 0.9rem; border: 1px solid var(--input); background: var(--accent); }
 .btn:hover { border-color: var(--muted-foreground); }
 .install ol { margin: 0 0 0.9rem; padding-left: 1.2rem; font-size: 0.88rem; display: grid; gap: 0.3rem; }

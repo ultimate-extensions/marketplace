@@ -4,7 +4,7 @@ This file is the contract between the registry, the site, the in-app `marketplac
 
 ## The manifest: `ultimate.json`
 
-An extension folder has `ultimate.json` next to its `README.md`. The JSON Schema is `registry/schema/ultimate.schema.json`.
+An extension folder can have `ultimate.json` next to its `README.md`. The JSON Schema is `registry/schema/ultimate.schema.json`. The manifest is optional: see [Without `ultimate.json`](#without-ultimatejson).
 
 ```json
 {
@@ -32,26 +32,59 @@ An extension folder has `ultimate.json` next to its `README.md`. The JSON Schema
 | `requires` | Optional. Programs or services the extension needs (`gh`, `docker`), shown on the page. |
 | `permissions` | Optional. Any of `network`, `shell`, `files`, `models`, `secrets:<NAME>`. Not enforced; shown before install. |
 | `screenshots` | Optional. Up to 6 paths inside the folder (`.webp`, `.png`, `.jpg`, `.gif`). The first is the card image. |
-| `license` | Optional. An SPDX id. The repo license is used when it is missing. |
+| `license` | Optional. An SPDX id. The repo license is used when it is missing. One of the two is required. |
 
 Categories: `agents`, `code-and-reviews`, `docs-and-notes`, `integrations`, `phone`, `usage-and-costs`, `appearance`, `workflow`.
+
+### Without `ultimate.json`
+
+The crawler infers the manifest (`registry/src/infer.ts`):
+
+| Field | From |
+| --- | --- |
+| `id` | The folder name (the tag path). |
+| `version` | The tag. |
+| `name` | The README's first `# heading`, else the id in title case. |
+| `description` | The first sentence of the README's first paragraph, at most 140 characters. |
+| `sdk` | `>=N`, where N is the level of the pinned Ultimate. |
+| `category` | `workflow`. |
+| `permissions` | A text scan of the code. The catalogue entry gets `"inferred": true`, and the site and the app show them as "Detected", not "Declared". |
+| `screenshots` | Files named `screenshot*` at the folder's top. |
 
 ## How an author lists an extension
 
 1. Add the GitHub topic `ultimate-extension` to the repo.
-2. Push a tag: `vX.Y.Z` in a repo with one extension at its root, or `<id>/vX.Y.Z` in a repo with many extensions, each in the folder `<id>/`.
+2. Push a tag: `vX.Y.Z` in a repo with one extension at its root (it needs `ultimate.json`), or `<id>/vX.Y.Z` for the folder named `<id>`.
 3. Publish a GitHub release for that tag with one asset `<id>-<version>.tar.gz`. The archive holds one top-level folder `<id>/`. The release workflow in `registry/templates/release.yml` does steps 2–3 from a tag push.
 
+The publish skill (`skills/publish-extension/SKILL.md`, served at `https://ultimate-extensions.pages.dev/skills/publish-extension/SKILL.md`) does all steps for an author. It pushes only after the author's yes.
+
 Drafts and prereleases are skipped. Forks and archived repos are skipped.
+
+### Where the folder can be
+
+The crawler reads the repo tree at the tag once (`registry/src/source.ts`, `findFolder`). The folder named `<id>` must hold `server.ts` or `web.solid.tsx`, and it must be one of:
+
+- `<id>/`,
+- `extensions/<id>/`,
+- `**/.ultimate/extensions/<id>/` (for example `home/.ultimate/extensions/<id>/` in a dotfiles repo).
+
+Exactly one folder may match. No match, or more than one, rejects the release with the reason in `report.json`. `release.yml` uses the same rule. The catalogue's `path` is the folder found. Setups will use the same search and the same license rule, without a tag.
+
+### Id clashes
+
+The first repo to list an id keeps it. A later repo with the same folder name lists as `<owner>-<id>` (the owner in lower case). Its catalogue entry has `"folder": "<id>"`, the folder name inside the archive. The app installs it into `~/.ultimate/extensions/<owner>-<id>/`. The lock file and the install counter use `<owner>-<id>`. A clash whose `<owner>-<id>` is not a valid id, or is taken too, is rejected.
 
 ## Checks per release
 
 The crawler lists a release when all of these pass:
 
 - The asset exists, unpacks safely (no absolute paths, no `..`, no links out of the folder) and is under 20 MB.
-- `ultimate.json` is valid, and its `id` and `version` match the tag and asset name.
+- Exactly one folder matches the tag (see above).
+- The repo or `ultimate.json` has a license. A release with no license is rejected: others may not copy or install the code.
+- When `ultimate.json` exists, it is valid, and its `id` and `version` match the tag and asset name.
 - The folder has `README.md` and `server.ts` or `web.solid.tsx`.
-- The `id` is not a built-in name and no other repo listed it first.
+- The `id` is not a built-in name. A later clash lists as `<owner>-<id>` (see above).
 - The repo, owner and id are not in `registry/blocked.json`.
 - `node <clone>/scripts/check-extension.ts <folder>` passes against the pinned Ultimate (the newest tag in `registry/compat.json`).
 
@@ -151,6 +184,8 @@ The crawler writes these files. The site and the app read them from `https://ult
   ]
 }
 ```
+
+`folder` (optional) is the folder name in the archive when it differs from `id`. `inferred` (optional, `true`) means the repo has no `ultimate.json`, so the permissions are detected.
 
 `attested` is `true` when GitHub has an artifact attestation for the asset's sha256 in the extension's repo (the release workflow made it). It is `false` when there is none. Old entries may lack it.
 

@@ -12,6 +12,9 @@ export type Extension = {
   id: string; name: string; description: string; category: string;
   author: { login: string; url: string }; repo: string; path: string;
   license?: string; requires?: string[]; permissions?: string[];
+  // folder: the folder in the archive when it differs from id (a later id clash lists as <owner>-<id>).
+  // inferred: the repo has no ultimate.json, so the permissions are detected from the code.
+  folder?: string; inferred?: boolean;
   screenshots?: string[]; readme: string; createdAt: string; updatedAt: string;
   latest: string; versions: Version[];
 };

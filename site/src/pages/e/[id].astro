@@ -10,7 +10,9 @@ const perms = (e.permissions ?? []).map(explainPermission);
 const dl = downloads(e.id);
 const inst = installs(e.id);
 const inst30 = installs30d(e.id);
-const manual = `curl -L -o ${e.id}.tar.gz ${v.url}\ntar -xzf ${e.id}.tar.gz -C ~/.ultimate/extensions/`;
+const manual = e.folder
+  ? `curl -L -o ${e.id}.tar.gz ${v.url}\nmkdir -p /tmp/${e.id} && tar -xzf ${e.id}.tar.gz -C /tmp/${e.id}\nmv /tmp/${e.id}/${e.folder} ~/.ultimate/extensions/${e.id}`
+  : `curl -L -o ${e.id}.tar.gz ${v.url}\ntar -xzf ${e.id}.tar.gz -C ~/.ultimate/extensions/`;
 const badge = badgeOf(e);
 const c = compatOf(e.id);
 const hidden = isHidden(e.id);
@@ -84,6 +86,7 @@ const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned)
             <dt>Downloads</dt><dd>{dl.toLocaleString('en')}<span class="note">From GitHub. Bots and CI count too.</span></dd>
             <dt>Author</dt><dd><a href={e.author.url}>{e.author.login}</a></dd>
             <dt>License</dt><dd>{e.license ?? 'See repo'}</dd>
+            {e.folder && <><dt>Id</dt><dd>{e.id}<span class="note">Another repo listed "{e.folder}" first. This one installs into <code>{e.id}/</code>.</span></dd></>}
             <dt>Updated</dt><dd>{fmtDate(e.updatedAt)}</dd>
             <dt>Size</dt><dd>{fmtSize(v.size)}</dd>
             <dt>Source</dt><dd><a href={`https://github.com/${e.repo}/tree/${v.tag}/${e.path}`} style="text-decoration:underline">{e.repo}</a></dd>
@@ -91,13 +94,13 @@ const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned)
           </dl>
         </section>
         <section class="panel">
-          <h2>Permissions</h2>
-          {perms.length ? <ul class="perms">{perms.map((p) => <li><code>{p.label}</code><span>{p.text}</span></li>)}</ul> : <p class="muted" style="margin:0;font-size:.88rem">None declared.</p>}
-          <p class="muted" style="margin:.8rem 0 0;font-size:.78rem">Ultimate does not enforce these. The extension runs with your full rights.</p>
+          <h2>Permissions <span class="perm-kind">{e.inferred ? 'Detected' : 'Declared'}</span></h2>
+          {perms.length ? <ul class="perms">{perms.map((p) => <li><code>{p.label}</code><span>{p.text}</span></li>)}</ul> : <p class="muted" style="margin:0;font-size:.88rem">{e.inferred ? 'None detected.' : 'None declared.'}</p>}
+          <p class="muted" style="margin:.8rem 0 0;font-size:.78rem">{e.inferred ? 'Detected from the code, because the author declared none. A scan can miss some. ' : 'Declared by the author. '}Ultimate does not enforce these. The extension runs with your full rights.</p>
         </section>
         <section class="panel">
           <h2>Latest archive</h2>
-          <a class="btn" href={v.url}>Download {e.id}-{v.version}.tar.gz</a>
+          <a class="btn" href={v.url}>Download {e.folder ?? e.id}-{v.version}.tar.gz</a>
           <p class="muted" style="margin:.7rem 0 .2rem;font-size:.74rem">SHA-256</p>
           <div class="hash">{v.sha256}</div>
           {v.attested === true && <p class="muted" style="margin:.7rem 0 0;font-size:.78rem">Built by a GitHub workflow in {e.repo} (<a href={attestUrl(e.repo)} style="text-decoration:underline">attested</a>).</p>}

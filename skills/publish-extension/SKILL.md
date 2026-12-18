@@ -1,0 +1,103 @@
+---
+name: publish-extension
+description: Publish one of your Ultimate extensions to the community catalogue (ultimate-extensions.pages.dev). Finds the extension, writes ultimate.json, checks it against the latest Ultimate release, adds the GitHub topic and pushes a release tag, only after you say yes. Use when the user says "publish my <name> extension", "list this extension" or "share this extension".
+---
+
+# Publish an extension
+
+The catalogue lists an extension from a public GitHub repo with the topic `ultimate-extension` and a release tag. The full contract is at https://ultimate-extensions.pages.dev/publish/. This skill does the steps for the author.
+
+## Rules
+
+- Never push, tag, add a topic, make a release or change a license without the author's explicit yes in this conversation. Ask once for the whole plan (step 9). A yes to an earlier question is not a yes to push.
+- Never commit secrets, `.env` files or files outside the extension folder. The only other files you may add are `.github/workflows/release.yml` and a `LICENSE` file.
+- Never force-push. Never move or delete an existing tag.
+- Never make a private repo public. Stop and tell the author instead.
+- Never open issues, pull requests or comments in other people's repos.
+- Use `gh` for GitHub. When `gh auth status` fails, stop and ask the author to run `gh auth login`.
+
+## Steps
+
+### 1. Find the extension
+
+- Candidates: the folders under `~/.ultimate/extensions/`, `<project>/.ultimate/extensions/` and a repo's `extensions/`. A folder counts when it has `server.ts` or `web.solid.tsx` at its top.
+- When the author named one, use it. Otherwise list the candidates and ask which one.
+- The folder name is the id. It must match `^[a-z][a-z0-9-]{1,39}$`. When it does not, stop and say why.
+
+### 2. Find the repo
+
+- Run `git -C <folder> rev-parse --show-toplevel` and `git -C <folder> remote get-url origin`.
+- No git repo: stop. Tell the author to put the folder in a public GitHub repo first (a new repo, or their dotfiles repo).
+- Run `gh repo view <owner/name> --json visibility,licenseInfo,repositoryTopics,defaultBranchRef`. A private repo: stop. Do not make it public.
+- The crawler finds the folder from the tag when it is at `<id>/`, `extensions/<id>/` or any `.ultimate/extensions/<id>/` (for example `home/.ultimate/extensions/<id>/` in a dotfiles repo). Exactly one folder with that name may match. When the folder is somewhere else, or two match, stop and explain.
+
+### 3. Check the license
+
+- A repo or extension with no license is not listed: others may not copy the code.
+- When `licenseInfo` is empty and the folder has no `license` in `ultimate.json`, ask the author which license to add (MIT and Apache-2.0 are common). Never pick one yourself.
+- A repo license covers the whole repo, also a dotfiles repo. Say so. An author who wants a license only for the extension can set `"license"` in `ultimate.json` instead.
+
+### 4. Write or update `ultimate.json`
+
+Put it in the extension folder. Fill it like this, then show it and ask the author to confirm or change it:
+
+- `id`: the folder name.
+- `name`: the README's `# heading`, else the id in title case. 1–40 characters.
+- `description`: the README's first sentence. 10–140 characters.
+- `version`: the next version. Read the existing tags with `git tag -l '<id>/v*'`. A first release is `0.1.0` unless the author asks for another.
+- `sdk`: `>=N`, where N is the extension API level of the latest Ultimate release. Read the levels from https://ultimate-extensions.pages.dev/catalogue/v1.json (`compat.levels`). Use `*` only when the author asks.
+- `category`: ask the author. Show the choices: `agents`, `code-and-reviews`, `docs-and-notes`, `integrations`, `phone`, `usage-and-costs`, `appearance`, `workflow`.
+- `permissions`: scan the code and propose a list. `fetch(` or WebSocket → `network`; `child_process`, `spawn`, `execFile` → `shell`; `node:fs` → `files`; model calls → `models`; `readSecret(…, 'NAME')` → `secrets:NAME`. Ask the author to confirm.
+- `requires`: programs the code runs (`gh`, `docker`, `tar`). Ask when unsure.
+- `screenshots`: image files in the folder, at most 6. Offer to take one with the screenshot tool when there is none.
+
+The folder also needs `README.md` whose first line says what the extension does. Offer to write one when it is missing.
+
+### 5. Check it against the latest Ultimate release
+
+- Find the Ultimate clone: the folder that holds `scripts/check-extension.ts` (often `~/Projects/ultimate` or the folder Ultimate runs from).
+- Find the latest release: `git ls-remote --tags --refs https://github.com/HazAT/ultimate 'v*' | sed 's|.*refs/tags/||' | sort -V | tail -1`.
+- Compare it with the clone's `package.json` version. When the clone is newer (for example it runs `main`), warn that the catalogue checks against the release, and that an API that exists only on `main` fails there.
+- Run `node <clone>/scripts/check-extension.ts <folder>`. When it fails, show the last lines, fix only what the author agrees to, and run it again.
+
+### 6. Scan for secrets
+
+- Search the folder: `rg -n --hidden -e 'ghp_[A-Za-z0-9]{20,}' -e 'github_pat_' -e 'sk-[A-Za-z0-9-]{20,}' -e 'AKIA[0-9A-Z]{16}' -e '-----BEGIN [A-Z ]*PRIVATE KEY' -e 'xox[baprs]-' <folder>` and list any `.env*` files.
+- On a hit, stop. Show the file and line, and ask the author to remove the secret and rotate it.
+
+### 7. Choose how the release is built
+
+- **The workflow** (recommended): copy https://raw.githubusercontent.com/ultimate-extensions/marketplace/main/registry/templates/release.yml to `.github/workflows/release.yml` in the repo. A tag push builds the archive, attests it and makes the release. The page then shows "attested".
+- **Local**, for an author who does not want a workflow in the repo (for example a dotfiles repo): build `<id>-<version>.tar.gz` with one top-level folder `<id>/`, then `gh release create <tag> <file>`. The page shows it as not attested.
+
+### 8. Make the commit (do not push yet)
+
+- Stage only the extension folder, and the workflow or `LICENSE` when you added them: `git add <folder> [.github/workflows/release.yml] [LICENSE]`.
+- Show `git diff --cached --stat` and commit with a short message, for example `<id>: publish 0.1.0`.
+
+### 9. Show the plan and ask for a yes
+
+Show one list and ask one yes or no question:
+
+- the repo and the commit you push,
+- the license you add, when you add one,
+- the topic `ultimate-extension` you add, when it is missing,
+- the tag `<id>/v<version>` (or `v<version>` for an extension at the repo root that has `ultimate.json`),
+- how the release is built (workflow or local).
+
+Do nothing more without a clear yes.
+
+### 10. Publish
+
+After the yes:
+
+1. `git push origin HEAD` (no force).
+2. `gh repo edit <owner/name> --add-topic ultimate-extension` when the topic is missing.
+3. `git tag <id>/v<version> && git push origin <id>/v<version>`.
+4. With the local build: `gh release create <tag> <id>-<version>.tar.gz --title <tag> --notes "<name> <version>"`. With the workflow: wait for it with `gh run watch` and check that the release has the asset.
+
+### 11. Check the listing
+
+- The crawler runs every 30 minutes. Then read https://ultimate-extensions.pages.dev/report.json and find the tag.
+- `listed`: give the page link `https://ultimate-extensions.pages.dev/e/<id>/`. When another repo listed the id first, the extension lists as `<owner>-<id>`.
+- `rejected`: show the reasons, fix them with the author, and publish the next version (a new tag; never move the old one).

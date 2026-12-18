@@ -1,5 +1,6 @@
 # Copy this file to .github/workflows/release.yml in your extension repo.
-# Push a tag `vX.Y.Z` (one extension at the repo root) or `<id>/vX.Y.Z` (many extensions, one folder each).
+# Push a tag `vX.Y.Z` (one extension at the repo root) or `<id>/vX.Y.Z` (the folder named <id>).
+# The folder can be <id>/, extensions/<id>/ or any .ultimate/extensions/<id>/ (a dotfiles repo too).
 # It builds `<id>-<version>.tar.gz` and creates the GitHub release. Add the topic `ultimate-extension` to the repo.
 name: Release
 
@@ -25,14 +26,23 @@ jobs:
         run: |
           set -euo pipefail
           case "$TAG" in
-            */v*) dir="${TAG%/v*}"; version="${TAG##*/v}" ;;
-            v*)   dir="."; version="${TAG#v}" ;;
+            */v*) id="${TAG%/v*}"; version="${TAG##*/v}"
+              # The same rule as the crawler: exactly one folder <id> with server.ts or web.solid.tsx.
+              dirs=$(git ls-files | grep -E "^(|extensions/|(.+/)?\.ultimate/extensions/)$id/(server\.ts|web\.solid\.tsx)$" | sed -E 's,/[^/]+$,,' | sort -u)
+              count=$(printf '%s' "$dirs" | grep -c . || true)
+              [ "$count" = 1 ] || { echo "Need exactly one folder $id/ under <id>/, extensions/<id>/ or .ultimate/extensions/<id>/ with server.ts or web.solid.tsx. Found $count: $dirs"; exit 1; }
+              dir="$dirs" ;;
+            v*) dir="."; version="${TAG#v}"
+              [ -f ultimate.json ] || { echo "A root tag $TAG needs ultimate.json for the id. Use <id>/vX.Y.Z instead."; exit 1; }
+              id=$(node -p "require('./ultimate.json').id") ;;
           esac
-          [ -f "$dir/ultimate.json" ] || { echo "No $dir/ultimate.json for tag $TAG"; exit 1; }
-          id=$(node -p "require('./$dir/ultimate.json').id")
-          manifest_version=$(node -p "require('./$dir/ultimate.json').version")
-          [ "$manifest_version" = "$version" ] || { echo "ultimate.json version $manifest_version differs from tag $TAG"; exit 1; }
-          if [ "$dir" != "." ] && [ "$id" != "$dir" ]; then echo "ultimate.json id $id differs from folder $dir"; exit 1; fi
+          if [ -f "$dir/ultimate.json" ]; then
+            manifest_id=$(node -p "require('./$dir/ultimate.json').id")
+            manifest_version=$(node -p "require('./$dir/ultimate.json').version")
+            [ "$manifest_id" = "$id" ] || { echo "ultimate.json id $manifest_id differs from $id"; exit 1; }
+            [ "$manifest_version" = "$version" ] || { echo "ultimate.json version $manifest_version differs from tag $TAG"; exit 1; }
+          fi
+          echo "Folder: $dir"
           asset="$id-$version.tar.gz"
           tar -czf "/tmp/$asset" -C "$dir" \
             --exclude=node_modules --exclude=.git \
