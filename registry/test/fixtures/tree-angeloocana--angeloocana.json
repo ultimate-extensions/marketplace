@@ -1,0 +1,30 @@
+{
+ "note": "Saved path list of a public repo (read-only test fixture, 2026-12-18). Not a listing.",
+ "paths": [
+  ".ultimate/agents/coordinator.md",
+  ".ultimate/eval/README.md",
+  ".ultimate/eval/agent-text-arms.json",
+  ".ultimate/eval/common-floor.md",
+  ".ultimate/eval/domain-root.md",
+  ".ultimate/eval/fixture.json",
+  ".ultimate/eval/probes/README.md",
+  ".ultimate/eval/probes/calibrate.ts",
+  ".ultimate/eval/probes/common.ts",
+  ".ultimate/eval/probes/joj.ts",
+  ".ultimate/eval/probes/redirects.ts",
+  ".ultimate/eval/probes/scoring.test.ts",
+  ".ultimate/eval/results-2026-12.md",
+  ".ultimate/eval/snapshots.test.ts",
+  ".ultimate/eval/snapshots.ts",
+  ".ultimate/extensions/live-release/README.md",
+  ".ultimate/extensions/live-release/checks.ts",
+  ".ultimate/extensions/live-release/receipt.ts",
+  ".ultimate/extensions/live-release/server.ts",
+  ".ultimate/extensions/live-release/test/checks.test.ts",
+  ".ultimate/extensions/live-release/web.solid.tsx",
+  ".ultimate/settings.json",
+  ".ultimate/skills/site-preview/SKILL.md",
+  ".ultimate/skills/site-preview/preview.sh",
+  ".ultimate/spare-work.md"
+ ]
+}

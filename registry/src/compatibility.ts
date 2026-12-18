@@ -34,7 +34,7 @@ export type CompatFile = {
 export type RemovedEntry = { id: string; repo: string; version: string; reason: 'unmaintained'; redSince: string; removedAt: string }
 export type RemovedFile = { generatedAt: string; removed: RemovedEntry[] }
 type CatalogueVersion = { version: string; tag: string; sdk: string; url: string; sha256: string }
-type CatalogueExtension = { id: string; repo: string; versions: CatalogueVersion[] }
+type CatalogueExtension = { id: string; folder?: string; repo: string; versions: CatalogueVersion[] }
 
 export type CompatibilityOptions = {
   fetch: typeof fetch
@@ -90,7 +90,8 @@ export async function compatibility(opts: CompatibilityOptions): Promise<{ compa
   }
 
   // Downloads, verifies and checks one version. Returns null when the asset cannot be tested (the caller keeps the earlier result).
-  async function test(id: string, v: CatalogueVersion): Promise<Side | null> {
+  // `name` is the folder in the archive: the catalogue's `folder`, else the id.
+  async function test(id: string, v: CatalogueVersion, name = id): Promise<Side | null> {
     const work = mkdtempSync(join(tmpdir(), 'compatibility-'))
     try {
       const response = await opts.fetch(v.url)
@@ -103,8 +104,8 @@ export async function compatibility(opts: CompatibilityOptions): Promise<{ compa
       if (unsafe.length) throw new Error(unsafe[0])
       const dir = join(work, 'unpacked')
       await unpack(file, dir)
-      const folder = join(dir, id)
-      if (!existsSync(folder)) throw new Error(`the archive has no folder "${id}/"`)
+      const folder = join(dir, name)
+      if (!existsSync(folder)) throw new Error(`the archive has no folder "${name}/"`)
       const result = await opts.check(folder)
       return result.ok ? { ok: true } : { ok: false, output: lastLines(result.output, dir) }
     } catch (error) {
@@ -203,7 +204,7 @@ export async function compatibility(opts: CompatibilityOptions): Promise<{ compa
       release = prev.release
       log.push(`${id} ${v.version}: reused the earlier result.`)
     } else {
-      const result = await test(id, v)
+      const result = await test(id, v, ext.folder ?? id)
       if (!result) {
         if (prev) extensions[id] = prev
         continue

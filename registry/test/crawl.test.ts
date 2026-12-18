@@ -80,7 +80,7 @@ test('crawl: mocked GitHub gives the exact v1.json shape', async () => {
   }
   const rel = (tag: string, at: string, assets: object[], extra = {}) => ({ tag_name: tag, draft: false, prerelease: false, published_at: at, assets, ...extra })
   const repoA = { full_name: 'ann/exts', fork: false, archived: false, owner: { login: 'ann' }, license: { spdx_id: 'MIT' } }
-  const repoB = { full_name: 'bob/copy', fork: false, archived: false, owner: { login: 'bob' }, license: null }
+  const repoB = { full_name: 'bob/copy', fork: false, archived: false, owner: { login: 'Bob' }, license: { spdx_id: 'Apache-2.0' } }
   const fork = { ...repoA, full_name: 'eve/fork', fork: true }
   const releases: Record<string, object[]> = {
     'ann/exts': [
@@ -112,6 +112,8 @@ test('crawl: mocked GitHub gives the exact v1.json shape', async () => {
       if (att[2] === sha(old)) return new Response('none', { status: 404 })
       return new Response('error', { status: 500 })
     }
+    if (/\/repos\/ann\/exts\/git\/trees\//.test(u))
+      return json({ truncated: false, tree: ['hello', 'broken', 'agent'].flatMap((d) => [{ path: `${d}/server.ts`, type: 'blob' }, { path: `${d}/README.md`, type: 'blob' }]) })
     if (u.includes('/search/repositories')) return json({ items: [repoB, fork, repoA, { ...repoA, full_name: 'z/old', archived: true }] })
     const m = /\/repos\/(.+)\/releases/.exec(u)
     if (m) return json(releases[m[1]] ?? [])
@@ -127,7 +129,13 @@ test('crawl: mocked GitHub gives the exact v1.json shape', async () => {
   const opts = { fetch: fakeFetch, check, compat, blocked: { blocked: [] }, installsUrl: 'https://installs.test', builtins: ['agent'], now: new Date('2026-12-16T12:00:00.000Z') }
   const first = await crawl(opts)
 
-  assert.deepEqual(first.catalogue, {
+  // bob/copy lists the same id later: it lists as "bob-hello" and keeps the folder "hello" in its archive.
+  const clash = first.catalogue.extensions.find((e) => e.id === 'bob-hello')!
+  assert.deepEqual([clash.folder, clash.repo, clash.path, clash.license, clash.versions[0].tag], ['hello', 'bob/copy', '', 'Apache-2.0', 'v1.0.0'])
+  assert.equal(first.catalogue.extensions.find((e) => e.id === 'hello')!.repo, 'ann/exts')
+  assert.equal('folder' in first.catalogue.extensions.find((e) => e.id === 'hello')!, false)
+  assert.deepEqual(Object.keys(first.stats.extensions).sort(), ['bob-hello', 'hello'])
+  assert.deepEqual({ ...first.catalogue, extensions: first.catalogue.extensions.filter((e) => e.id === 'hello') }, {
     schema: 1,
     generatedAt: '2026-12-16T12:00:00Z',
     compat,
@@ -155,13 +163,14 @@ test('crawl: mocked GitHub gives the exact v1.json shape', async () => {
       },
     ],
   })
-  assert.deepEqual(first.stats, { generatedAt: '2026-12-16T12:00:00Z', extensions: { hello: { downloads: 7, versions: { '1.0.0': 5, '0.9.0': 2 }, installs: 7, installs30d: 3 } } })
+  assert.deepEqual(first.stats.extensions.hello, { downloads: 7, versions: { '1.0.0': 5, '0.9.0': 2 }, installs: 7, installs30d: 3 })
 
   const status = (tag: string, repo = 'ann/exts') => first.report.releases.find((r) => r.tag === tag && r.repo === repo)!
   assert.equal(status('hello/v1.0.0').status, 'listed')
   assert.match(status('broken/v2.0.0').reasons.join(), /check-extension failed: type error/)
   assert.match(status('agent/v1.0.0').reasons.join(), /built-in/)
-  assert.match(status('v1.0.0', 'bob/copy').reasons.join(), /already listed by ann\/exts/)
+  assert.equal(status('v1.0.0', 'bob/copy').status, 'listed')
+  assert.equal(status('v1.0.0', 'bob/copy').id, 'bob-hello')
   assert.match(status('nightly').reasons.join(), /tag is not/)
   assert.equal(first.report.releases.some((r) => r.repo === 'eve/fork' || r.tag === 'hello/v1.1.0'), false)
 
@@ -186,9 +195,11 @@ test('crawl: mocked GitHub gives the exact v1.json shape', async () => {
   const run = (...blocked: ReturnType<typeof entry>[]) => crawl({ ...opts, blocked: { blocked } })
   const byId = await run(entry('id', 'hello', 'malware'))
   assert.equal(byId.catalogue.extensions.length, 0)
+  assert.match(byId.report.releases.find((r) => r.repo === 'bob/copy')!.reasons.join(), /id "hello" is blocked/)
   assert.match(byId.report.releases.find((r) => r.tag === 'hello/v1.0.0')!.reasons.join(), /id "hello" is blocked \(malware\)/)
   const byRepo = await run(entry('repo', 'ANN/Exts', 'license'))
-  assert.deepEqual(byRepo.catalogue.extensions.map((e) => e.repo), ['bob/copy'])
+  // With ann blocked, bob/copy is the first to list "hello": it keeps the bare id.
+  assert.deepEqual(byRepo.catalogue.extensions.map((e) => [e.id, e.repo]), [['hello', 'bob/copy']])
   assert.match(byRepo.report.releases.find((r) => r.tag === 'hello/v1.0.0')!.reasons.join(), /blocked \(license\)/)
   const byOwner = await run(entry('owner', 'ANN', 'request'))
   assert.match(byOwner.report.releases.find((r) => r.tag === 'hello/v1.0.0')!.reasons.join(), /owner "ANN" is blocked \(request\)/)

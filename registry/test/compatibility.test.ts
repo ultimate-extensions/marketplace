@@ -199,12 +199,13 @@ test('crawl: a listed release stays listed after pinned changes; removed version
     return { name: `hello-${v}.tar.gz`, size: b.length, download_count: 0, browser_download_url: url, digest: `sha256:${sha(b)}` }
   }
   const rel = (v: string, at: string, b: Buffer) => ({ tag_name: `hello/v${v}`, draft: false, prerelease: false, published_at: at, assets: [mk(b, v)] })
-  const repo = { full_name: 'ann/exts', fork: false, archived: false, owner: { login: 'ann' }, license: null }
+  const repo = { full_name: 'ann/exts', fork: false, archived: false, owner: { login: 'ann' }, license: { spdx_id: 'MIT' } }
   const releases = [rel('1.1.0', '2026-12-12T00:00:00Z', newer), rel('1.0.0', '2026-12-10T00:00:00Z', good), rel('0.9.0', '2026-12-01T00:00:00Z', old)]
   let downloads = 0
   const fakeFetch = (async (url: string) => {
     const u = String(url)
     if (u.includes('/search/repositories')) return new Response(JSON.stringify({ items: [repo] }))
+    if (u.includes('/git/trees/')) return new Response(JSON.stringify({ truncated: false, tree: [{ path: 'hello/server.ts', type: 'blob' }] }))
     if (u.includes('/releases')) return new Response(JSON.stringify(releases))
     if (u.includes('/attestations/')) return new Response('none', { status: 404 })
     downloads++

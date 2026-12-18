@@ -7,8 +7,10 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { inspectArchive, maxBytes, unpack } from './archive.ts'
-import type { Compat } from './compat.ts'
+import { type Compat, levelFor } from './compat.ts'
+import { inferManifest } from './infer.ts'
 import { type Manifest, validateManifest } from './manifest.ts'
+import { findFolder, licenseOf, noLicense } from './source.ts'
 import { compareSemver, parseTag } from './tag.ts'
 
 const exec = promisify(execFile)
@@ -62,6 +64,10 @@ export type ReportEntry = {
   checkReasons?: string[]
   size?: number
   manifest?: Manifest
+  // The folder had no ultimate.json: the manifest was inferred (permissions are detected, not declared).
+  inferred?: boolean
+  // The extension folder in the repo at the tag ('' for a repo-root extension).
+  path?: string
   attested?: boolean
 }
 
@@ -160,7 +166,19 @@ async function installCounts(opts: Options): Promise<Record<string, { installs: 
   }
 }
 
-type Checked = { reasons: string[]; sha256: string; size: number; manifest?: Manifest }
+type Checked = { reasons: string[]; sha256: string; size: number; manifest?: Manifest; inferred?: boolean }
+
+// The folder of a `<id>/vX.Y.Z` tag: one tree call at the tag. A repo-root tag `vX.Y.Z` has the path ''.
+async function folderAt(opts: Options, repo: string, tag: string, id: string): Promise<{ path: string } | { reason: string }> {
+  if (!id) return { path: '' }
+  try {
+    const tree = await api<{ truncated: boolean; tree: { path: string; type: string }[] }>(opts, `/repos/${repo}/git/trees/${tag}?recursive=1`)
+    if (tree.truncated) return { reason: 'The repo tree is too large for GitHub to list. Move the extension to <id>/ or extensions/<id>/.' }
+    return findFolder(tree.tree.filter((t) => t.type === 'blob').map((t) => t.path), id)
+  } catch (error) {
+    return { reason: `The repo tree at ${tag} cannot be read: ${(error as Error).message.slice(0, 200)}` }
+  }
+}
 
 // Downloads one asset, unpacks it safely and runs the per-release checks (not the cross-release rules).
 export async function checkRelease(
@@ -198,14 +216,17 @@ export async function checkRelease(
     if (top.length !== 1) reasons.push(`The archive must hold only the folder "${idFromAsset}/" (found: ${top.join(', ')}).`)
 
     let manifest: Manifest | undefined
-    try {
-      const raw = JSON.parse(readFileSync(join(folder, 'ultimate.json'), 'utf8'))
-      const errors = validateManifest(raw)
-      if (errors.length) reasons.push(...errors.map((e) => `ultimate.json: ${e}`))
-      else manifest = raw as Manifest
-    } catch (error) {
-      reasons.push(`ultimate.json cannot be read: ${(error as Error).message}`)
-    }
+    const inferred = !existsSync(join(folder, 'ultimate.json'))
+    if (inferred) manifest = inferManifest(folder, idFromAsset, parsed.version, levelFor(opts.compat, opts.compat.pinned))
+    else
+      try {
+        const raw = JSON.parse(readFileSync(join(folder, 'ultimate.json'), 'utf8'))
+        const errors = validateManifest(raw)
+        if (errors.length) reasons.push(...errors.map((e) => `ultimate.json: ${e}`))
+        else manifest = raw as Manifest
+      } catch (error) {
+        reasons.push(`ultimate.json cannot be read: ${(error as Error).message}`)
+      }
     if (manifest) {
       if (manifest.id !== idFromAsset) reasons.push(`The manifest id "${manifest.id}" differs from the asset name "${asset.name}".`)
       if (parsed.path && manifest.id !== parsed.path) reasons.push(`The manifest id "${manifest.id}" differs from the tag path "${parsed.path}".`)
@@ -220,7 +241,7 @@ export async function checkRelease(
       const output = result.output.replaceAll(`${dir}/`, '')
       if (!result.ok) reasons.push(`check-extension failed: ${output.split('\n').slice(-20).join('\n')}`)
     }
-    return { reasons, sha256, size, manifest: reasons.length ? undefined : manifest }
+    return { reasons, sha256, size, manifest: reasons.length ? undefined : manifest, ...(inferred ? { inferred } : {}) }
   } catch (error) {
     return { reasons: [`The release check crashed: ${(error as Error).message}`], sha256: '', size: 0 }
   } finally {
@@ -279,21 +300,40 @@ export async function crawl(opts: Options) {
     const found = digest ? earlier.get(`${repo.full_name}\0${tag}\0${digest}`) : undefined
     const cached = found?.checkReasons && (!found.checkReasons.length || found.checkedAgainst === pinned) ? found : undefined
     if (cached) base.checkedAgainst = cached.checkedAgainst
-    const checked: Checked = cached?.checkReasons
-      ? { reasons: cached.checkReasons, sha256: cached.sha256, size: cached.size ?? 0, manifest: cached.manifest }
-      : await checkRelease(opts, repo.full_name, tag, s.asset, digest)
+    let checked: Checked
+    let path = cached?.path
+    if (cached?.checkReasons) {
+      checked = { reasons: cached.checkReasons, sha256: cached.sha256, size: cached.size ?? 0, manifest: cached.manifest, inferred: cached.inferred }
+    } else {
+      const folder = await folderAt(opts, repo.full_name, tag, s.parsed.path)
+      path = 'path' in folder ? folder.path : undefined
+      checked = 'path' in folder ? await checkRelease(opts, repo.full_name, tag, s.asset, digest) : { reasons: [folder.reason], sha256: digest, size: 0 }
+    }
+    // A cached release from before folder detection has no path yet: one tree call finds it.
+    if (path === undefined && !checked.reasons.length) {
+      const folder = await folderAt(opts, repo.full_name, tag, s.parsed.path)
+      if ('path' in folder) path = folder.path
+      else checked = { ...checked, reasons: [folder.reason], manifest: undefined }
+    }
 
     // Ask GitHub for an attestation once per release: a cached answer stays.
     let attested = cached?.attested
     if (attested === undefined && !checked.reasons.length && checked.sha256) attested = await attestation(opts, repo.full_name, checked.sha256)
 
-    const id = checked.manifest?.id ?? s.parsed.path ?? s.asset?.name.replace(/-\d+\.\d+\.\d+\.tar\.gz$/, '') ?? ''
+    const folderId = checked.manifest?.id ?? s.parsed.path ?? s.asset?.name.replace(/-\d+\.\d+\.\d+\.tar\.gz$/, '') ?? ''
     const reasons = [...checked.reasons]
-    if (id && opts.builtins.includes(id)) reasons.push(`The id "${id}" is a built-in extension name.`)
-    const idHit = id ? blockedBy(opts.blocked, 'id', id) : undefined
-    if (idHit) reasons.push(`The id "${id}" is blocked (${idHit.reason}).`)
-    const claimed = owner.get(id)
-    if (id && claimed && claimed !== repo.full_name) reasons.push(`The id "${id}" is already listed by ${claimed}.`)
+    if (!reasons.length && !licenseOf(checked.manifest?.license, repo.license)) reasons.push(noLicense)
+    if (folderId && opts.builtins.includes(folderId)) reasons.push(`The id "${folderId}" is a built-in extension name.`)
+    const idHit = folderId ? blockedBy(opts.blocked, 'id', folderId) : undefined
+    if (idHit) reasons.push(`The id "${folderId}" is blocked (${idHit.reason}).`)
+    // The first repo keeps the bare id. A later repo lists as <owner>/<id> and installs into <owner>-<id>.
+    let id = folderId
+    const claimed = owner.get(folderId)
+    if (folderId && claimed && claimed !== repo.full_name) {
+      id = `${repo.owner.login.toLowerCase()}-${folderId}`
+      if (!/^[a-z][a-z0-9-]{1,39}$/.test(id)) reasons.push(`The id "${folderId}" is already listed by ${claimed}, and "${id}" is not a valid id. Rename the extension.`)
+      else if (owner.get(id) && owner.get(id) !== repo.full_name) reasons.push(`The ids "${folderId}" and "${id}" are already listed.`)
+    }
     const gone = opts.removed?.removed.find((r) => r.id === id && r.repo === repo.full_name)
     if (gone && compareSemver(s.parsed.version, gone.version) <= 0)
       reasons.push(`The version ${s.parsed.version} was removed as unmaintained (${gone.version} and older).`)
@@ -307,10 +347,13 @@ export async function crawl(opts: Options) {
       size: checked.size,
       ...(attested === undefined ? {} : { attested }),
       ...(checked.manifest ? { manifest: checked.manifest } : {}),
+      ...(checked.inferred ? { inferred: true } : {}),
+      ...(path === undefined ? {} : { path }),
     }
     report.push(entry)
     if (!reasons.length) {
       owner.set(id, repo.full_name)
+      owner.set(folderId, owner.get(folderId) ?? repo.full_name)
       listed.push({ entry, seen: s })
     }
   }
@@ -326,22 +369,24 @@ export async function crawl(opts: Options) {
     const latest = items[0]
     const m = latest.entry.manifest!
     const repo = latest.seen.repo
-    const path = latest.seen.parsed!.path
+    const path = latest.entry.path ?? latest.seen.parsed!.path
+    const folder = latest.entry.manifest!.id
     const raw = (tag: string, file: string) =>
       `https://raw.githubusercontent.com/${repo.full_name}/${tag}/${path ? `${path}/` : ''}${file}`
     const dates = items.map((i) => i.seen.release.published_at ?? stamp).sort()
-    const spdx = repo.license?.spdx_id
     extensions.push({
       id,
+      ...(folder === id ? {} : { folder }),
       name: m.name,
       description: m.description,
       category: m.category,
       author: { login: repo.owner.login, url: `https://github.com/${repo.owner.login}` },
       repo: repo.full_name,
       path,
-      license: m.license ?? (spdx && spdx !== 'NOASSERTION' ? spdx : null),
+      license: licenseOf(m.license, repo.license),
       requires: m.requires ?? [],
       permissions: m.permissions ?? [],
+      ...(latest.entry.inferred ? { inferred: true } : {}),
       screenshots: (m.screenshots ?? []).map((s) => raw(latest.seen.tag, s)),
       readme: raw(latest.seen.tag, 'README.md'),
       createdAt: dates[0],
