@@ -68,6 +68,8 @@ export type ReportEntry = {
   inferred?: boolean
   // The extension folder in the repo at the tag ('' for a repo-root extension).
   path?: string
+  // The version of the listing rules that wrote a rejection. An older one is checked again.
+  rules?: number
   attested?: boolean
 }
 
@@ -89,6 +91,9 @@ export type Options = {
 type Repo = { full_name: string; fork: boolean; archived: boolean; owner: { login: string }; license?: { spdx_id?: string } | null }
 type Asset = { name: string; size: number; download_count: number; browser_download_url: string; digest?: string | null }
 type Release = { tag_name: string; draft: boolean; prerelease: boolean; published_at: string | null; assets: Asset[] }
+
+// Raise it when a rule change can turn an earlier rejection into a listing (2: any folder, optional ultimate.json).
+export const rules = 2
 
 const iso = (d: Date) => d.toISOString().replace(/\.\d+Z$/, 'Z')
 
@@ -298,7 +303,8 @@ export async function crawl(opts: Options) {
     // A release whose own checks passed stays listed when `pinned` changes (the compatibility check follows it).
     // A rejected release is checked again when `pinned` changes.
     const found = digest ? earlier.get(`${repo.full_name}\0${tag}\0${digest}`) : undefined
-    const cached = found?.checkReasons && (!found.checkReasons.length || found.checkedAgainst === pinned) ? found : undefined
+    const cached =
+      found?.checkReasons && (!found.checkReasons.length || (found.checkedAgainst === pinned && found.rules === rules)) ? found : undefined
     if (cached) base.checkedAgainst = cached.checkedAgainst
     let checked: Checked
     let path = cached?.path
@@ -349,6 +355,7 @@ export async function crawl(opts: Options) {
       ...(checked.manifest ? { manifest: checked.manifest } : {}),
       ...(checked.inferred ? { inferred: true } : {}),
       ...(path === undefined ? {} : { path }),
+      ...(checked.reasons.length ? { rules } : {}),
     }
     report.push(entry)
     if (!reasons.length) {

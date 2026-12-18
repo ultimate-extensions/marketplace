@@ -137,4 +137,11 @@ test('crawl: dotfiles path, no ultimate.json, no license, two folders', async ()
   const again = await crawl({ ...opts, previous: out.report })
   assert.equal(treeCalls, before)
   assert.deepEqual(again.catalogue, out.catalogue)
+
+  // A rejection written by older rules (no "rules" field) is checked again: this happened on the first live crawl.
+  const old = { releases: out.report.releases.map((r) => (r.status === 'rejected' ? { ...r, rules: undefined } : r)) }
+  const recheck = await crawl({ ...opts, previous: old })
+  // Only the release whose own checks failed is read again; the license rule runs on every crawl anyway.
+  assert.equal(treeCalls, before + 1)
+  assert.equal(recheck.report.releases.find((r) => r.repo === 'two/exts')!.rules, 2)
 })
