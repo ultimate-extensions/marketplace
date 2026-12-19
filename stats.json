@@ -1,0 +1,185 @@
+{
+  "generatedAt": "2026-12-19T08:12:39Z",
+  "extensions": {
+    "acp": {
+      "downloads": 6,
+      "versions": {
+        "1.0.0": 6
+      }
+    },
+    "agent-usage": {
+      "downloads": 6,
+      "versions": {
+        "1.0.0": 6
+      }
+    },
+    "antigravity": {
+      "downloads": 4,
+      "versions": {
+        "1.0.1": 4
+      }
+    },
+    "atlas": {
+      "downloads": 6,
+      "versions": {
+        "1.0.0": 6
+      }
+    },
+    "cf-fetch": {
+      "downloads": 4,
+      "versions": {
+        "1.0.1": 4
+      }
+    },
+    "docs": {
+      "downloads": 4,
+      "versions": {
+        "1.0.1": 4
+      }
+    },
+    "ephemeral": {
+      "downloads": 7,
+      "versions": {
+        "1.0.0": 7
+      }
+    },
+    "freeup": {
+      "downloads": 5,
+      "versions": {
+        "1.0.1": 5
+      }
+    },
+    "last30days": {
+      "downloads": 4,
+      "versions": {
+        "1.0.1": 4
+      }
+    },
+    "marketplace": {
+      "downloads": 12,
+      "versions": {
+        "0.5.0": 2,
+        "0.4.0": 3,
+        "0.3.0": 4,
+        "0.2.0": 3
+      },
+      "installs": 1,
+      "installs30d": 1
+    },
+    "native-bridge": {
+      "downloads": 4,
+      "versions": {
+        "1.0.1": 4
+      }
+    },
+    "openai-images": {
+      "downloads": 4,
+      "versions": {
+        "1.0.1": 4
+      }
+    },
+    "phone-bottom-bar": {
+      "downloads": 6,
+      "versions": {
+        "1.0.0": 6
+      }
+    },
+    "phone-widget": {
+      "downloads": 6,
+      "versions": {
+        "1.0.0": 6
+      }
+    },
+    "pr-fit": {
+      "downloads": 7,
+      "versions": {
+        "1.0.0": 7
+      }
+    },
+    "project-rail": {
+      "downloads": 6,
+      "versions": {
+        "1.0.0": 6
+      }
+    },
+    "pull-requests": {
+      "downloads": 4,
+      "versions": {
+        "1.0.1": 4
+      }
+    },
+    "reply": {
+      "downloads": 4,
+      "versions": {
+        "1.0.1": 4
+      }
+    },
+    "restart-projects": {
+      "downloads": 6,
+      "versions": {
+        "1.0.0": 6
+      }
+    },
+    "runpod": {
+      "downloads": 6,
+      "versions": {
+        "1.0.0": 6
+      }
+    },
+    "secret-request": {
+      "downloads": 6,
+      "versions": {
+        "1.0.0": 6
+      }
+    },
+    "subscriptions": {
+      "downloads": 6,
+      "versions": {
+        "1.0.0": 6
+      }
+    },
+    "swipe-drawers": {
+      "downloads": 6,
+      "versions": {
+        "1.0.0": 6
+      }
+    },
+    "sync": {
+      "downloads": 6,
+      "versions": {
+        "1.0.0": 6
+      }
+    },
+    "talk": {
+      "downloads": 6,
+      "versions": {
+        "1.1.0": 2,
+        "1.0.1": 4
+      }
+    },
+    "text-size": {
+      "downloads": 7,
+      "versions": {
+        "1.0.0": 7
+      }
+    },
+    "theme-sync": {
+      "downloads": 7,
+      "versions": {
+        "1.0.0": 7
+      }
+    },
+    "upstream-merge": {
+      "downloads": 4,
+      "versions": {
+        "1.0.1": 4
+      }
+    },
+    "waiting-on-you": {
+      "downloads": 6,
+      "versions": {
+        "1.0.0": 6
+      }
+    }
+  }
+}
