@@ -1,7 +1,7 @@
 ---
 import Cmd from '../../components/Cmd.astro';
 import Base from '../../layouts/Base.astro';
-import { everything, badgeOf, compatFile, compatOf, isHidden, migrationUrl, categoryLabel, downloads, installs, installs30d, attestUrl, explainPermission, fmtCount, fmtDate, fmtSize, pinnedShort, shortTag, catalogue, renderReadme, reportUrl, worksWith } from '../../lib/data';
+import { everything, badgeOf, compatFile, compatOf, isHidden, migrationUrl, categoryLabel, downloads, installs, installs30d, attestUrl, explainPermission, fmtCount, fmtDate, plural, fmtSize, pinnedShort, shortTag, catalogue, renderReadme, reportUrl, worksWith } from '../../lib/data';
 export function getStaticPaths() { return everything.map((e) => ({ params: { id: e.id }, props: { e } })); }
 const { e } = Astro.props;
 const v = e.versions[0];
@@ -11,7 +11,8 @@ const perms = (e.permissions ?? []).map(explainPermission);
 const dl = downloads(e.id);
 const inst = installs(e.id);
 const inst30 = installs30d(e.id);
-const manual = `curl -L -o ${e.id}.tar.gz ${v.url}\ntar -xzf ${e.id}.tar.gz -C ~/.ultimate/extensions/`;
+// One paste: each line ends in &&, so tar runs only when the download matches the SHA-256 below.
+const manual = `curl -fL -o ${e.id}.tar.gz ${v.url} &&\necho "${v.sha256}  ${e.id}.tar.gz" | sha256sum -c &&\ntar -xzf ${e.id}.tar.gz -C ~/.ultimate/extensions/`;
 const badge = badgeOf(e);
 const c = compatOf(e.id);
 const hidden = isHidden(e.id);
@@ -24,7 +25,7 @@ const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned)
 <Base title={e.name} description={e.description} image={`/og/${e.id}.jpg`} imageAlt={`${e.name}: ${e.description}`} type="article" path={`/e/${e.id}/`}>
   <div class="wrap">
     <article class="ext">
-      <header class="ext-head" {...(hidden ? {} : { 'data-pagefind-body': '' })}>
+      <header class="ext-top" {...(hidden ? {} : { 'data-pagefind-body': '' })}>
         <span hidden data-pagefind-meta={`description:${e.description}`}></span>
         <span hidden data-pagefind-meta={`author:${e.author.login}`}></span>
         {shots[0] && <span hidden data-pagefind-meta={`image:${shots[0]}`}></span>}
@@ -35,7 +36,7 @@ const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned)
           <span class={`${badge.tone}-text`}>{badge.label}</span>
           <a href={e.author.url}>by {e.author.login}</a>
           <span>v{e.latest}</span>
-          {inst != null && <span title="Installs counted from Market users who opted in">⬇ {fmtCount(inst)} installs</span>}
+          {inst != null && <span title="Installs counted from Market users who opted in">⬇ {plural(inst, 'install')}</span>}
           <span title="Downloads from GitHub. Bots and CI count too.">↓ {fmtCount(dl)}</span>
           <a href={`/c/${e.category}/`}>{categoryLabel(e.category)}</a>
         </div>
@@ -67,14 +68,20 @@ const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned)
       <aside class="side" data-pagefind-ignore>
         <section class="panel install" aria-labelledby="install">
           <h2 id="install">Install</h2>
+          <div class="callout trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="M12 8v4.5M12 16h.01"/></svg><p><b>Not reviewed.</b> Runs with your full rights.</p></div>
           <ol>
             <li>Open Ultimate.</li>
             <li>Open the <b>Market</b> tab.</li>
             <li>Search for <code>{e.id}</code> and press Install.</li>
           </ol>
-          <p>Or install by hand:</p>
+          <p>Or install by hand. The command checks the SHA-256 before it unpacks:</p>
           <Cmd text={manual} />
           <p>A new folder in <code>~/.ultimate/extensions/</code> turns on by itself.</p>
+        </section>
+        <section class="panel">
+          <h2>Permissions <span class="perm-kind">{e.inferred ? 'Detected' : 'Declared'}</span></h2>
+          {perms.length ? <ul class="perms">{perms.map((p) => <li><code>{p.label}</code><span>{p.text}</span></li>)}</ul> : <p class="muted" style="margin:0;font-size:.88rem">{e.inferred ? 'None detected.' : 'None declared.'}</p>}
+          <p class="muted" style="margin:.8rem 0 0;font-size:.78rem">{e.inferred ? 'Detected from the code, because the author declared none. A scan can miss some. ' : 'Declared by the author. '}Ultimate does not enforce these. The extension runs with your full rights.</p>
         </section>
         <section class="panel">
           <h2>Details</h2>
@@ -93,11 +100,6 @@ const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned)
             <dt>Source</dt><dd><a href={`https://github.com/${e.repo}/tree/${v.tag}/${e.path}`} style="text-decoration:underline">{e.repo}</a></dd>
             {(e.requires ?? []).length > 0 && <><dt>Requires</dt><dd>{e.requires!.join(', ')}</dd></>}
           </dl>
-        </section>
-        <section class="panel">
-          <h2>Permissions <span class="perm-kind">{e.inferred ? 'Detected' : 'Declared'}</span></h2>
-          {perms.length ? <ul class="perms">{perms.map((p) => <li><code>{p.label}</code><span>{p.text}</span></li>)}</ul> : <p class="muted" style="margin:0;font-size:.88rem">{e.inferred ? 'None detected.' : 'None declared.'}</p>}
-          <p class="muted" style="margin:.8rem 0 0;font-size:.78rem">{e.inferred ? 'Detected from the code, because the author declared none. A scan can miss some. ' : 'Declared by the author. '}Ultimate does not enforce these. The extension runs with your full rights.</p>
         </section>
         <section class="panel">
           <h2>Latest archive</h2>

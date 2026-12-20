@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import ExtCard from '../components/ExtCard.astro';
 import Night from '../components/Night.astro';
 import { icons } from '../lib/icons';
-import { all, authors, categories, inCategory, popular, newest, updated, pinnedShort } from '../lib/data';
+import { all, authors, categories, inCategory, plural, popular, newest, updated, pinnedShort } from '../lib/data';
 const n = all.length;
 const lists = [
   { id: 'popular', label: 'Popular', items: popular.slice(0, 6) },
@@ -38,7 +38,7 @@ const lists = [
             {l.items.map((e) => <ExtCard e={e} />)}
           </div>
         ))}
-        <p class="ext-all"><a href="/browse/">All {n} extensions →</a></p>
+        <p class="ext-all"><a href="/browse/">All {plural(n, 'extension')} →</a></p>
       </section>
     )}
     <section class="section" aria-labelledby="h-cats">

@@ -98,6 +98,8 @@ export const authors = new Set(all.map((e) => e.author.login));
 
 export const fmtCount = (n: number) =>
   n >= 10000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : String(n);
+// "1 install", "2 installs": the count, formatted, with the right noun.
+export const plural = (n: number, noun: string) => `${fmtCount(n)} ${noun}${n === 1 ? '' : 's'}`;
 export const fmtDate = (iso: string) => iso.slice(0, 10);
 export const fmtSize = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 

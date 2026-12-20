@@ -315,7 +315,9 @@ h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
   .brand { min-height: 44px; }
   .more { display: inline-flex; align-items: center; min-height: 44px; }
   .footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
-  .tags a { display: inline-flex; align-items: center; min-height: 36px; }
+  .tags { align-items: center; }
+  .tags a, .tags span, .crumbs a, .report, .facts dd a { display: inline-flex; align-items: center; min-height: 44px; }
+  .tags a, .tags span { padding-block: 0; }
 }
 .card { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--border); background: var(--card); border-radius: var(--radius); overflow: hidden; transition: border-color 0.15s, transform 0.15s; }
 .card:hover { border-color: color-mix(in oklch, var(--brand) 55%, var(--border)); }
@@ -353,9 +355,11 @@ h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
 /* Extension page */
 .ext { display: grid; gap: 1.5rem 2.5rem; padding: 1.5rem 0 3rem; grid-template-areas: 'head' 'shots' 'side' 'body'; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 960px) { .ext { grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: 'head side' 'shots side' 'body side'; grid-template-rows: auto auto 1fr; align-items: start; } .ext .side { position: sticky; top: 4.5rem; } }
-.ext-head { grid-area: head; }
-.ext-head h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 600; }
-.ext-head p { color: var(--muted-foreground); margin: 0.4rem 0 0.9rem; font-size: 1.02rem; }
+/* The extension page header: crumbs, then the title on its own line. Not the home .ext-head row. */
+.ext-top { grid-area: head; }
+.ext-top .crumbs { margin-bottom: 0.4rem; }
+.ext-top h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 600; }
+.ext-top p { color: var(--muted-foreground); margin: 0.4rem 0 0.9rem; font-size: 1.02rem; }
 .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; font: 0.78rem var(--font-mono); color: var(--muted-foreground); }
 .tags a, .tags span { border: 1px solid var(--border); border-radius: 999px; padding: 0.15rem 0.7rem; }
 .tags a:hover { color: var(--foreground); border-color: var(--input); }
@@ -393,6 +397,11 @@ h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
 .panel h2 .perm-kind { margin-left: 0.4rem; padding: 0.05rem 0.4rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.62rem; letter-spacing: 0.06em; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; border-radius: var(--radius); padding: 0.55rem 0.9rem; font-weight: 500; font-size: 0.9rem; border: 1px solid var(--input); background: var(--accent); }
 .btn:hover { border-color: var(--muted-foreground); }
+/* The trust line comes first in the Install panel: the reader sees it before the steps. */
+.callout.trust { display: flex; gap: 0.55rem; align-items: flex-start; margin: 0 0 0.9rem; padding: 0.6rem 0.75rem; background: color-mix(in srgb, var(--warning) 9%, var(--card)); border-color: color-mix(in srgb, var(--warning) 35%, var(--border)); border-left-color: var(--warning); }
+.callout.trust svg { flex: none; width: 18px; height: 18px; margin-top: 0.1rem; fill: none; stroke: var(--warning); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.install .callout.trust p { margin: 0; font-size: 0.86rem; color: var(--foreground); }
+.callout.trust b { color: var(--warning); font-weight: 600; }
 .install ol { margin: 0 0 0.9rem; padding-left: 1.2rem; font-size: 0.88rem; display: grid; gap: 0.3rem; }
 .install p { font-size: 0.82rem; color: var(--muted-foreground); margin: 0.6rem 0 0.4rem; }
 pre, code { font-family: var(--font-mono); }

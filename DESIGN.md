@@ -39,14 +39,14 @@ The tokens are copied from Ultimate's own `web/src/index.css`, so the site looks
 |---|---|---|
 | Top bar | `layouts/Base.astro`, `.site-header` | Brand with the violet `U` logo, the "Community catalogue" pill, search, nav (Browse, Categories, Publish), GitHub, theme switch. Sticky and blurred. Over the hero it is glass (`.over-hero`) and turns solid after 8 px of scroll. |
 | Night hero | `components/Night.astro`, `lib/night.ts`, `public/hero/` | The Flora night scene. See Patterns. |
-| Ultimate-style card | `components/ExtCard.astro`, `.ucard` | Home lists. Drawn like an Ultimate Inbox card: tinted category icon, title, two-line text, status dot, mono meta, one "Install in Ultimate" button. The whole card links to the extension page. |
+| Ultimate-style card | `components/ExtCard.astro`, `.ucard` | Home lists. Drawn like an Ultimate Inbox card: tinted category icon, title, two-line text, status dot, mono meta, one "See install steps" button. The button opens the Install panel of the extension page. The whole card links to the extension page. |
 | List card | `components/Card.astro`, `.card` | `/browse/` and `/c/<id>/`. Screenshot or initial letter, title, text, author and count, and a status footer. On a phone it becomes a compact row. |
 | Category chips | `index.astro`, `.cat-chips` | Tinted pill chips, one hue per category (`.c-<id>` sets `--tint`), with an icon from `lib/icons.ts` and a count. 44 px high. |
 | Category strip | `pages/c/index.astro`, `.cat-strip` | A plain grid of categories on `/c/`. |
 | Command block | `components/Cmd.astro`, `.cmd-box` | A `pre` with a Copy button. The button shows only when the clipboard API exists. It says "Copied" for 1.5 s. Its hit area is 44 × 44 px. |
 | Search | `components/Search.astro` | Field in the top bar, results in a glass pop-up under it. |
-| Panel | `.panel` | Side boxes on the extension page: Install, Details, Permissions, Latest archive, Versions. |
-| Callout | `.callout` | Box with a coloured left border: warning (default), `bad`, `muted`. |
+| Panel | `.panel` | Side boxes on the extension page, in this order: Install, Permissions, Details, Latest archive, Versions. |
+| Callout | `.callout` | Box with a coloured left border: warning (default), `bad`, `muted`. `.callout.trust` is the amber "Not reviewed. Runs with your full rights." line with a shield icon, first in the Install panel. |
 | Segmented control | `.seg` | Popular · New · Updated on the home page. |
 | Publish steps | `.steps` | Three amber dots on one amber line. |
 | Status | `lib/data.ts` `badgeOf` | Tones `ok` (green, "Works with 2026.12"), `warn` (amber, "Not checked for …"), `bad` (red, "Broken on latest"), `muted` (fork). |
@@ -54,19 +54,19 @@ The tokens are copied from Ultimate's own `web/src/index.css`, so the site looks
 ## Patterns
 
 - **Landing.** The night hero fills the screen height (`100svh`). A 16:9 painted plate (AVIF and WebP at 960, 1600 and 2560 px) is cropped like `object-fit: cover`, never letterboxed. One SVG on the same 2560 × 1440 grid holds the violet pixel `U`, a dotted orbit with six category modules (links to `/c/<id>/`), 27 flower glows and 12 fireflies. Stars are CSS dots. On tall screens the orbit scales down to fit the width. The title and counts sit on the grass at the bottom. A gradient fades the night into the page. Below: a lead line, the Extensions cards, the category chips, Publish yours.
-- **Extension page** (`pages/e/[id].astro`). Desktop: a main column (head, screenshots, README) and a sticky 320 px side column of panels. Phone: one column, with the panels before the README. The Install panel comes first.
+- **Extension page** (`pages/e/[id].astro`). Desktop: a main column (head, screenshots, README) and a sticky 320 px side column of panels. Phone: one column, with the panels before the README. The header (`.ext-top`) has the crumbs on their own line, then the left-aligned title. The Install panel comes first and opens with the trust callout. Permissions comes before Details, so the reader sees what the extension can do before the facts. The "install by hand" command checks the SHA-256 with `sha256sum -c` before `tar` runs; its lines end in `&&`, so it runs as one paste.
 - **Prose pages** (`/publish/`, `/policy/`, `/rules/`): `.prose`, max 46rem, with crumbs above the title.
 - **Empty state:** `.empty`, a dashed box with one line and a link ("No extensions here yet. Publish one.").
 - **404:** a prose page with links to Browse and Home.
 - **Errors:** a README that did not load shows one muted line with a GitHub link. A broken extension shows a red callout.
 - **Footer:** "Listings are not reviewed. Extensions run with your full rights." and links to Policy, Listing rules, Privacy, Publish and GitHub.
-- **Tap targets:** at 640 px and less, nav links, tools, the brand, "more" links and footer links are at least 44 px high. Tags are 36 px. Chips and Copy are 44 px at all widths.
+- **Tap targets:** at 640 px and less, nav links, tools, the brand, "more" links and footer links are at least 44 px high. Tags, crumbs, "Report this extension" and the links in Details are 44 px high. Chips and Copy are 44 px at all widths.
 - **Motion:** only the hero moves (flower glow, fireflies, star twinkle, the U breathing). All of it is inside `@media (prefers-reduced-motion: no-preference)`, so it stops when the user asks for reduced motion. Hovers use short colour transitions (0.15 to 0.2 s).
 - **Social cards:** `/og.jpg` and `/og/<id>.jpg` are made from the plate at build time. [site/src/lib/og.ts]
 
 ## Inconsistencies
 
-1. `.ext-head` has two meanings: the home "Extensions" heading row (flex, space-between) and the extension page header. On the extension page the crumbs and the title therefore sit on one line, with the title pushed right (see `extension-1440-light.png`, `extension-390-dark.png`).
+1. Fixed 2026-12-20: the extension page header is now `.ext-top`, and `.ext-head` is only the home heading row.
 2. Two card systems: `.ucard` (12px radius, button) on the home page and `.card` (0.5rem radius, status footer) on `/browse/` and `/c/<id>/`.
 3. Two ways to show categories: tinted `.cat-chips` on the home page and the plain `.cat-strip` on `/c/`.
 4. Two sort controls: the `.seg` tabs on the home page and the `.tags` links on `/browse/`.
@@ -93,3 +93,4 @@ model: gpt-image-2.6-flare
 quality: medium
 prompt prefix: A clean product UI screenshot of Ultimate Extensions, a community catalogue website, dark theme with violet accents and a painted night-scene hero, Inter text with monospace labels, calm and spacious, real content, no device frame.
 references: .ultimate/design/style/home.png, .ultimate/design/style/cards.png, .ultimate/design/style/extension.png
+picked: install-trust-1 (2026-12-20): trust callout first in the Install panel, Permissions before Details, card button "See install steps".
