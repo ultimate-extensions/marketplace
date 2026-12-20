@@ -31,3 +31,4 @@ Maros found these gaps himself. Check each one before you report a public change
 6. The nav or the footer links each new page.
 
 A live check reads content, not only the status code. Wait for the `Crawl` run of the landed commit. Then check the status, the content type and one line of text of each changed path.
+Use `scripts/live-check.sh <landed sha> /path:content-type:text …`: it waits until `/version.txt` shows the landed sha, then checks each path.
