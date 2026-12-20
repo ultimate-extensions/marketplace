@@ -628,8 +628,8 @@
     {
       "id": "circle",
       "name": "Circle",
-      "description": "A circle menu for quick actions, built for a fork of Ultimate.",
-      "category": "agents",
+      "description": "Ask your founder circle on an answer card, end-to-end encrypted through a small relay.",
+      "category": "workflow",
       "author": {
         "login": "marospekarik",
         "url": "https://github.com/marospekarik"
@@ -638,21 +638,24 @@
       "path": "circle",
       "license": "Apache-2.0",
       "requires": [],
-      "permissions": [],
+      "permissions": [
+        "network",
+        "files"
+      ],
       "screenshots": [],
-      "readme": "https://raw.githubusercontent.com/marospekarik/ultimate-extensions/circle/v1.0.0/circle/README.md",
-      "createdAt": "2026-12-16T13:36:16Z",
-      "updatedAt": "2026-12-16T13:36:16Z",
-      "latest": "1.0.0",
+      "readme": "https://raw.githubusercontent.com/marospekarik/ultimate-extensions/circle/v0.1.0/circle/README.md",
+      "createdAt": "2026-12-19T20:00:00Z",
+      "updatedAt": "2026-12-19T20:00:00Z",
+      "latest": "0.1.0",
       "versions": [
         {
-          "version": "1.0.0",
-          "tag": "circle/v1.0.0",
+          "version": "0.1.0",
+          "tag": "circle/v0.1.0",
           "sdk": ">=1",
-          "url": "https://github.com/marospekarik/ultimate-extensions/releases/download/circle/v1.0.0/circle-1.0.0.tar.gz",
-          "sha256": "58a3334c4ee0582d38244994722286f3e07fe8ac12190c491110f5e1a65b2ab8",
-          "size": 26566,
-          "publishedAt": "2026-12-16T13:36:16Z",
+          "url": "https://github.com/marospekarik/ultimate-extensions/releases/download/circle/v0.1.0/circle-0.1.0.tar.gz",
+          "sha256": "3b9a9ad50a923820dda44b5de5622148f7c98d7e83cf08d787a3a970c0dc91e1",
+          "size": 31197,
+          "publishedAt": "2026-12-19T20:00:00Z",
           "checkedAgainst": null,
           "fork": "marospekarik/ultimate"
         }

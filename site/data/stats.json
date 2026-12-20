@@ -4,19 +4,19 @@
     "acp": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     },
     "agent-usage": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     },
     "atlas": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       },
       "installs": 12,
       "installs30d": 5
@@ -24,25 +24,25 @@
     "ephemeral": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     },
     "phone-bottom-bar": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     },
     "phone-widget": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     },
     "pr-fit": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       },
       "installs": 3,
       "installs30d": 3
@@ -50,43 +50,43 @@
     "project-rail": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     },
     "restart-projects": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     },
     "runpod": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     },
     "secret-request": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     },
     "subscriptions": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     },
     "swipe-drawers": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     },
     "sync": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       },
       "installs": 41,
       "installs30d": 9
@@ -94,25 +94,25 @@
     "text-size": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     },
     "theme-sync": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     },
     "waiting-on-you": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     },
     "circle": {
       "downloads": 0,
       "versions": {
-        "1.0.0": 0
+        "0.1.0": 0
       }
     }
   }
