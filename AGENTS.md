@@ -19,6 +19,12 @@ This file is for agents that publish an extension to this catalogue, or that wor
 - Write in short, plain sentences. The site says "Community catalogue" and "not reviewed" on every page.
 - In GitHub text, never write `@name` for an agent: it notifies the GitHub user of that name.
 
+## Design and UX reviews
+
+- Read [`PRODUCT.md`](PRODUCT.md) and [`DESIGN.md`](DESIGN.md) before design work or a UX review. Judge the site against them.
+- A UX review walks the main task at 1440 px and 390 px: find an extension, see if it is safe, install it.
+- Keep both files true. When the site or Maros's taste changes, update them in the same change.
+
 ## Before you call a public page or repo done
 
 Maros found these gaps himself. Check each one before you report a public change as done.
