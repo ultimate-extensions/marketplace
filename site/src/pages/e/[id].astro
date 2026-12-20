@@ -79,7 +79,9 @@ const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned)
           <h2>Details</h2>
           <dl class="facts">
             <dt>Version</dt><dd>{e.latest}</dd>
-            <dt>Works with</dt><dd>{worksWith(v.sdk)}<span class="note">API level {v.sdk}. {c ? `Checked on Ultimate ${latestShort}.` : `Checked on Ultimate ${pinnedShort}.`}</span></dd>
+            {e.fork
+              ? <><dt>Built for</dt><dd><a href={`https://github.com/${e.fork}`} style="text-decoration:underline">{e.fork}</a><span class="note">Not checked: the registry did not test this extension on any Ultimate. It checked only the archive, the license and the block list.</span></dd></>
+              : <><dt>Works with</dt><dd>{worksWith(v.sdk)}<span class="note">API level {v.sdk}. {c ? `Checked on Ultimate ${latestShort}.` : `Checked on Ultimate ${pinnedShort}.`}</span></dd></>}
             {inst != null && <><dt>Installs</dt><dd>{inst.toLocaleString('en')}<span class="note">{(inst30 ?? 0).toLocaleString('en')} in 30 days. Only Market users who opted in are counted. <a href="/policy/#privacy" style="text-decoration:underline">How it works</a></span></dd></>}
             <dt>Downloads</dt><dd>{dl.toLocaleString('en')}<span class="note">From GitHub. Bots and CI count too.</span></dd>
             <dt>Author</dt><dd><a href={e.author.url}>{e.author.login}</a></dd>

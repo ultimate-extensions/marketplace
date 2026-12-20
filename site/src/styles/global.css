@@ -218,6 +218,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
 .ucard-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; align-items: center; margin-top: 0.7rem; font: 0.78rem var(--font-mono); }
 .ucard-meta .dot { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--foreground); }
 .ucard-meta .dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
+.tone-muted .ucard-meta .dot { color: var(--muted-foreground); } .tone-muted .ucard-meta .dot::before { background: var(--muted-foreground); box-shadow: none; }
 .tone-warn .ucard-meta .dot { color: var(--warning); } .tone-warn .ucard-meta .dot::before { background: var(--warning); box-shadow: 0 0 8px var(--warning); }
 .tone-bad .ucard-meta .dot { color: var(--danger); } .tone-bad .ucard-meta .dot::before { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
 .ucard-meta .quiet { color: var(--muted-foreground); }

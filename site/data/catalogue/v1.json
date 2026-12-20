@@ -624,6 +624,40 @@
           "checkedAgainst": "v2026.12.1"
         }
       ]
+    },
+    {
+      "id": "circle",
+      "name": "Circle",
+      "description": "A circle menu for quick actions, built for a fork of Ultimate.",
+      "category": "agents",
+      "author": {
+        "login": "marospekarik",
+        "url": "https://github.com/marospekarik"
+      },
+      "repo": "marospekarik/ultimate-extensions",
+      "path": "circle",
+      "license": "Apache-2.0",
+      "requires": [],
+      "permissions": [],
+      "screenshots": [],
+      "readme": "https://raw.githubusercontent.com/marospekarik/ultimate-extensions/circle/v1.0.0/circle/README.md",
+      "createdAt": "2026-12-16T13:36:16Z",
+      "updatedAt": "2026-12-16T13:36:16Z",
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "tag": "circle/v1.0.0",
+          "sdk": ">=1",
+          "url": "https://github.com/marospekarik/ultimate-extensions/releases/download/circle/v1.0.0/circle-1.0.0.tar.gz",
+          "sha256": "58a3334c4ee0582d38244994722286f3e07fe8ac12190c491110f5e1a65b2ab8",
+          "size": 26566,
+          "publishedAt": "2026-12-16T13:36:16Z",
+          "checkedAgainst": null,
+          "fork": "marospekarik/ultimate"
+        }
+      ],
+      "fork": "marospekarik/ultimate"
     }
   ]
 }

@@ -6,7 +6,7 @@ import sanitizeHtml from 'sanitize-html';
 
 export type Version = {
   version: string; tag: string; sdk: string; url: string; sha256: string;
-  size: number; publishedAt: string; checkedAgainst: string; attested?: boolean;
+  size: number; publishedAt: string; checkedAgainst: string | null; fork?: string; attested?: boolean;
 };
 export type Extension = {
   id: string; name: string; description: string; category: string;
@@ -17,6 +17,8 @@ export type Extension = {
   folder?: string; inferred?: boolean;
   screenshots?: string[]; readme: string; createdAt: string; updatedAt: string;
   latest: string; versions: Version[];
+  // fork: "owner/repo" of the Ultimate fork it was built for. The registry did not type-check it.
+  fork?: string;
 };
 export type Compat = { levels: { level: number; from: string }[]; pinned: string };
 type Catalogue = { schema: number; generatedAt: string; compat: Compat; extensions: Extension[] };
@@ -199,7 +201,9 @@ export const reportUrl = (id: string) => `${REPO_URL}/issues/new?template=report
 
 // ---- Badge: one state per extension ----
 export type Badge = { tone: 'ok' | 'warn' | 'bad' | 'muted'; label: string };
+export const forkLabel = (fork: string) => `Built for ${fork} · not checked`;
 export const badgeOf = (e: Extension): Badge => {
+  if (e.fork) return { tone: 'muted', label: forkLabel(e.fork) };
   const c = compatOf(e.id);
   const tag = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned);
   if (c?.state === 'works') return { tone: 'ok', label: `Works with ${tag}` };
