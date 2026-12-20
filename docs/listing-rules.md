@@ -13,9 +13,9 @@ How to list: [Publish an extension](https://ultimate-extensions.pages.dev/publis
 
 ## Checked by the crawler
 
-1. **The repo is public and has the topic `ultimate-extension`.** Why: the crawler finds extensions only by the topic. Forks and archived repos are skipped.
+1. **The repo is public and has the topic `ultimate-extension`.** Why: the crawler finds extensions only by the topic. Forks and archived repos are skipped. Broken: the crawler does not see the repo, so nothing is listed.
 2. **The repo or `ultimate.json` has a license.** Why: without a license, others may not legally copy or install the code. Broken: rejected.
-3. **Each version is a GitHub release for a tag `<id>/vX.Y.Z` (or `vX.Y.Z` at the repo root).** Why: a tag fixes the code that users install. Drafts and prereleases are skipped. Never move or delete a published tag; publish a new version instead.
+3. **Each version is a GitHub release for a tag `<id>/vX.Y.Z` (or `vX.Y.Z` at the repo root).** Why: a tag fixes the code that users install. Broken: drafts, prereleases and tags with no release are not listed. Never move or delete a published tag; publish a new version instead.
 4. **The release has one asset `<id>-<version>.tar.gz` with one top-level folder `<id>/`.** It is under 20 MB, with no absolute paths, no `..` and no links out of the folder. Why: the app unpacks it on the user's computer. Broken: rejected.
 5. **Exactly one folder `<id>` matches the tag, at `<id>/`, `extensions/<id>/` or `.ultimate/extensions/<id>/` at any depth.** It holds `README.md` and `server.ts` or `web.solid.tsx`. Why: the crawler must know which code the tag means. Broken: rejected.
 6. **When `ultimate.json` exists, it is valid, and its `id` and `version` match the tag and the asset name.** Why: users and the app trust these fields. Broken: rejected.
