@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Cmd from '../components/Cmd.astro';
 import { REPO_URL, categories } from '../lib/data';
 const skill = `mkdir -p ~/.ultimate/skills/publish-extension && curl -fsSL https://ultimate-extensions.pages.dev/skills/publish-extension/SKILL.md -o ~/.ultimate/skills/publish-extension/SKILL.md`;
 const manifest = `{
@@ -25,7 +26,7 @@ const manifest = `{
 
       <h2>Easiest: ask your Ultimate</h2>
       <p>Install the publish skill with one command. Then tell your Ultimate "publish my tidewave extension".</p>
-      <pre><code>{skill}</code></pre>
+      <Cmd text={skill} />
       <p>The skill finds the extension, writes <code>ultimate.json</code>, checks it against the latest Ultimate release, adds the topic and pushes the tag. It asks you before it pushes anything. <a href="/skills/publish-extension/SKILL.md">Read the skill</a>.</p>
 
       <h2>Any folder, any repo</h2>

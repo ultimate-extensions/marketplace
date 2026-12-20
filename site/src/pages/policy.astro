@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Cmd from '../components/Cmd.astro';
 import { TAKEDOWN_URL, blocked, removed, reportUrl } from '../lib/data';
 ---
 <Base title="Policy" description="Listings are automated and not reviewed. How to report an extension, how we remove one, and what this site and the install counter store.">
@@ -66,7 +67,7 @@ import { TAKEDOWN_URL, blocked, removed, reportUrl } from '../lib/data';
         <li><b>What the site shows:</b> the number of different install ids per extension. Only users who said yes are in it. Downloads from GitHub also count bots and CI, so we show both numbers.</li>
       </ul>
       <p>To turn it off, set this in <code>~/.ultimate/settings.json</code>, or use the switch in the Market:</p>
-      <pre class="cmd">{`"marketplace": { "countInstalls": false }`}</pre>
+      <Cmd text={`"marketplace": { "countInstalls": false }`} />
     </div>
   </div>
 </Base>

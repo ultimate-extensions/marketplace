@@ -1,4 +1,5 @@
 ---
+import Cmd from '../../components/Cmd.astro';
 import Base from '../../layouts/Base.astro';
 import { everything, badgeOf, compatFile, compatOf, isHidden, migrationUrl, categoryLabel, downloads, installs, installs30d, attestUrl, explainPermission, fmtCount, fmtDate, fmtSize, pinnedShort, shortTag, catalogue, renderReadme, reportUrl, worksWith } from '../../lib/data';
 export function getStaticPaths() { return everything.map((e) => ({ params: { id: e.id }, props: { e } })); }
@@ -72,7 +73,7 @@ const latestShort = shortTag(compatFile?.release.tag ?? catalogue.compat.pinned)
             <li>Search for <code>{e.id}</code> and press Install.</li>
           </ol>
           <p>Or install by hand:</p>
-          <pre class="cmd">{manual}</pre>
+          <Cmd text={manual} />
           <p>A new folder in <code>~/.ultimate/extensions/</code> turns on by itself.</p>
         </section>
         <section class="panel">

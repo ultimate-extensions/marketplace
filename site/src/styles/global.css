@@ -433,3 +433,20 @@ pre.cmd { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ledger { list-style: none; padding: 0; margin: 0.8rem 0; display: grid; gap: 0.8rem; }
 .ledger li { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.7rem 1rem; background: var(--card); }
 .ledger p { margin: 0.3rem 0 0; font-size: 0.88rem; }
+
+/* Command block with a Copy button (components/Cmd.astro, script in Base.astro) */
+.cmd-box { position: relative; margin: 0.8em 0; }
+.install .cmd-box { margin: 0; }
+.install .cmd-box.can-copy pre.cmd { padding: 2.3rem 0.8rem 0.7rem; }
+.cmd-box pre.cmd { margin: 0; user-select: all; -webkit-user-select: all; }
+.cmd-box.can-copy pre.cmd { padding-right: 5.4rem; }
+.prose .cmd-box pre.cmd { background: var(--card); border-radius: var(--radius); padding: 0.9rem 1rem; font-size: 0.82rem; }
+.prose .cmd-box.can-copy pre.cmd { padding-right: 5.6rem; }
+.copy { position: absolute; top: 0; right: 0; min-width: 44px; min-height: 44px; padding: 0.4rem; display: grid; place-items: start end; background: none; border: 0; color: var(--muted-foreground); cursor: pointer; }
+.copy-face { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--card); font: 500 0.72rem var(--font-sans); line-height: 1.4; }
+.copy svg { width: 0.8rem; height: 0.8rem; }
+.copy[hidden] { display: none; }
+.copy:hover .copy-face { color: var(--foreground); border-color: var(--muted-foreground); }
+.copy:focus-visible { outline: none; }
+.copy:focus-visible .copy-face { outline: 2px solid var(--brand); outline-offset: 1px; }
+.copy.done .copy-face { color: var(--success); }

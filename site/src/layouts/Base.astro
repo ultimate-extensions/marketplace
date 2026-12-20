@@ -90,5 +90,22 @@ const year = new Date().getFullYear();
         try { localStorage.setItem('theme', next); } catch (e) {}
       });
     </script>
+    <script is:inline>
+      // Copy buttons on command blocks (components/Cmd.astro). They show only when the clipboard API exists.
+      if (navigator.clipboard && window.isSecureContext) document.querySelectorAll('.cmd-box').forEach(function (box) {
+        var b = box.querySelector('.copy'), label = b.querySelector('.copy-label'), t;
+        box.classList.add('can-copy');
+        b.hidden = false;
+        b.addEventListener('click', function () {
+          navigator.clipboard.writeText(box.querySelector('pre').textContent).then(function () {
+            label.textContent = 'Copied';
+            b.classList.add('done');
+            b.setAttribute('aria-label', 'Copied');
+            clearTimeout(t);
+            t = setTimeout(function () { label.textContent = 'Copy'; b.classList.remove('done'); b.setAttribute('aria-label', 'Copy command'); }, 1500);
+          });
+        });
+      });
+    </script>
   </body>
 </html>
