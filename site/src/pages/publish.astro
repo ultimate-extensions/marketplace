@@ -21,6 +21,7 @@ const manifest = `{
       <p class="crumbs">Publish</p>
       <h1>Publish an extension</h1>
       <p>You do not submit anything. A crawler finds your repo on GitHub and lists each release that passes the checks. Listings are not reviewed.</p>
+      <div class="callout">Read the <a href="/rules/">listing rules</a> before you publish. They say what may be listed, which rules the crawler checks and what happens when a rule is broken.</div>
 
       <h2>Easiest: ask your Ultimate</h2>
       <p>Install the publish skill with one command. Then tell your Ultimate "publish my tidewave extension".</p>
@@ -78,7 +79,7 @@ const manifest = `{
         <li>The repo, the owner and the <code>id</code> are not in <code>registry/blocked.json</code>.</li>
         <li><code>scripts/check-extension.ts</code> passes against the pinned Ultimate version.</li>
       </ul>
-      <p>The crawler never runs your code.</p>
+      <p>The crawler never runs your code. It cannot check rules such as "no malware" or "declare every network call". Those rest on you and on reports: see the <a href="/rules/">listing rules</a>.</p>
 
       <h2>My release is missing</h2>
       <p>Open <a href="/report.json"><code>report.json</code></a>. It has one entry for each release the crawler saw. Find your repo and tag. The <code>status</code> is <code>listed</code> or <code>rejected</code>. A rejected entry lists its <code>reasons</code>. The crawler runs again about every 30 minutes.</p>

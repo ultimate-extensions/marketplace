@@ -1,0 +1,23 @@
+---
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { marked } from 'marked';
+import Base from '../layouts/Base.astro';
+
+// One source: docs/listing-rules.md, also served as /rules.md for agents. The build runs from site/.
+const md = readFileSync(resolve('../docs/listing-rules.md'), 'utf8')
+  .replace(/^# .*\n/, '')
+  .replaceAll('https://ultimate-extensions.pages.dev/', '/');
+// The "not reviewed" paragraph becomes the page's callout, as on /policy/.
+const html = (await marked.parse(md, { gfm: true })).replace(/<p>(<strong>Listings are not reviewed\.<\/strong>.*?)<\/p>/, '<div class="callout">$1</div>');
+---
+<Base title="Listing rules" description="What may be listed in the community catalogue, who checks each rule, and what happens when a rule is broken.">
+  <div class="wrap page">
+    <div class="prose">
+      <p class="crumbs"><a href="/publish/">Publish</a> / Rules</p>
+      <h1>Listing rules</h1>
+      <Fragment set:html={html} />
+      <p class="muted">For agents: the same rules as Markdown at <a href="/rules.md"><code>/rules.md</code></a>. The site map for agents is <a href="/llms.txt"><code>/llms.txt</code></a>.</p>
+    </div>
+  </div>
+</Base>

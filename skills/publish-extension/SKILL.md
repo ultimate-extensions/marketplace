@@ -7,6 +7,8 @@ description: Publish one of your Ultimate extensions to the community catalogue 
 
 The catalogue lists an extension from a public GitHub repo with the topic `ultimate-extension` and a release tag. The full contract is at https://ultimate-extensions.pages.dev/publish/. This skill does the steps for the author.
 
+Every listing must follow the listing rules: https://ultimate-extensions.pages.dev/rules.md. Fetch them at the start, read them, and follow them. Step 8b checks them before you ask the author to push.
+
 ## Rules
 
 - Never push, tag, add a topic, make a release or change a license without the author's explicit yes in this conversation. Ask once for the whole plan (step 9). A yes to an earlier question is not a yes to push.
@@ -82,9 +84,19 @@ The folder also needs `README.md` whose first line says what the extension does.
 - For `LICENSE`, use the standard text of the license the author picked, with their name and the year.
 - Show `git diff --cached --stat` and commit with a short message, for example `<id>: publish 0.1.0`.
 
+### 8b. Check the listing rules
+
+- Go through each numbered rule in https://ultimate-extensions.pages.dev/rules.md for this extension and this release.
+- For rules 1–11, use what the steps above found. For rules 12–18, read the code: look for network calls that `permissions` does not list (also telemetry and update checks), hidden data sent to other hosts, secrets, a name or description that does not match the code, impersonation of another author or of a built-in, and copied code without its license notice.
+- When a rule fails, stop. Quote the rule word for word, show the file and line, and say what to change. Fix it only with the author's yes, then check again.
+- When a rule needs the author's judgement (for example, "Share only code that you may share"), quote it and ask.
+- Go on to step 9 only when every rule passes.
+
 ### 9. Show the plan and ask for a yes
 
 Show one list and ask one yes or no question:
+
+- that the listing rules pass (name any rule the author must still judge),
 
 - the repo and the commit you push,
 - the license you add, when you add one,

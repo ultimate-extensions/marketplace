@@ -1,0 +1,20 @@
+# Agents
+
+This file is for agents that publish an extension to this catalogue, or that work on this repo.
+
+## Publish an extension
+
+- Start at [`/llms.txt`](https://ultimate-extensions.pages.dev/llms.txt). It says what the site is, the steps and the rules in short form.
+- Follow the [listing rules](docs/listing-rules.md) (also at https://ultimate-extensions.pages.dev/rules.md). Check every rule before you push. When a rule fails, quote it to the author.
+- Use the [publish skill](skills/publish-extension/SKILL.md) (served at https://ultimate-extensions.pages.dev/skills/publish-extension/SKILL.md). Push, tag or add a topic only after the author's explicit yes.
+- Read the result in https://ultimate-extensions.pages.dev/report.json.
+
+## Work on this repo
+
+- `docs/spec.md` is the data contract between the crawler, the site and the Market app. Read it first, and keep it true.
+- `docs/listing-rules.md` is the one source for the rules. The site page `/rules/`, `/rules.md`, `/llms.txt` and the publish skill read it or point to it. Change the rules there only.
+- Parts: `registry/` (the crawler and the checks), `site/` (Astro on Cloudflare Pages), `worker/` (the opt-in install counter), `skills/` (the publish skill).
+- Tests: `pnpm test` in `registry/` or `worker/`. Build the site with `pnpm build` in `site/`.
+- Never add an automatic check to the rules unless the crawler does it.
+- Write in short, plain sentences. The site says "Community catalogue" and "not reviewed" on every page.
+- In GitHub text, never write `@name` for an agent: it notifies the GitHub user of that name.

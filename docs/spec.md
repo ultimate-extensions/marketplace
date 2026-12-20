@@ -60,6 +60,8 @@ The crawler infers the manifest (`registry/src/infer.ts`):
 
 The publish skill (`skills/publish-extension/SKILL.md`, served at `https://ultimate-extensions.pages.dev/skills/publish-extension/SKILL.md`) does all steps for an author. It pushes only after the author's yes.
 
+The listing rules (`docs/listing-rules.md`, served at `/rules/` and `/rules.md`) say what may be listed. The crawler checks rules 1–11; the others rest on the author and on reports. `/llms.txt` is the entry point for agents.
+
 Drafts and prereleases are skipped. Forks and archived repos are skipped.
 
 ### Where the folder can be

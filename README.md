@@ -1,6 +1,13 @@
 # Ultimate Extensions
 
-A community catalogue of extensions for [Ultimate](https://github.com/HazAT/ultimate). It is not official: the site says "Community catalogue" until upstream agrees.
+A community catalogue of extensions for [Ultimate](https://github.com/HazAT/ultimate). It is not official: the site says "Community catalogue" until upstream agrees. Listings are not reviewed.
+
+Site: https://ultimate-extensions.pages.dev
+
+- [Publish an extension](https://ultimate-extensions.pages.dev/publish/): the steps.
+- [Listing rules](docs/listing-rules.md): what may be listed (also on the site at [/rules/](https://ultimate-extensions.pages.dev/rules/)).
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to list, and how to report an extension.
+- [AGENTS.md](AGENTS.md) and [/llms.txt](https://ultimate-extensions.pages.dev/llms.txt): for agents.
 
 Parts (phase 1, the MVP):
 
