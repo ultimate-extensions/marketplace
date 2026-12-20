@@ -226,3 +226,14 @@ test('crawl: a listed release stays listed after pinned changes; removed version
   const third = await crawl({ ...opts, removed: { removed: [{ id: 'hello', repo: 'ann/exts', version: '1.0.0' }] } })
   assert.deepEqual(third.catalogue.extensions[0].versions.map((v) => v.version), ['1.1.0'])
 })
+
+test('compatibility: a fork listing is skipped', async () => {
+  const w = world()
+  const fork = { ...version('1.0.0', v1), fork: 'ann/ultimate' }
+  const out = await compatibility(base(w, { catalogue: { extensions: [{ id: 'hello', repo: 'ann/exts', versions: [fork] }] } }))
+  assert.equal(w.state.checks, 0)
+  assert.equal(w.state.downloads, 0)
+  assert.deepEqual(out.compat.extensions, {})
+  assert.deepEqual(w.writes(), [])
+  assert.ok(out.log.includes('hello: built for ann/ultimate, not checked.'))
+})

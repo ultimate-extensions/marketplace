@@ -33,6 +33,7 @@ An extension folder can have `ultimate.json` next to its `README.md`. The JSON S
 | `permissions` | Optional. Any of `network`, `shell`, `files`, `models`, `secrets:<NAME>`. Not enforced; shown before install. |
 | `screenshots` | Optional. Up to 6 paths inside the folder (`.webp`, `.png`, `.jpg`, `.gif`). The first is the card image. |
 | `license` | Optional. An SPDX id. The repo license is used when it is missing. One of the two is required. |
+| `fork` | Optional. `owner/repo` of a public fork of `HazAT/ultimate` that the extension needs. The fork must belong to the same GitHub account as the extension repo. The release is then listed "not checked" (see below). |
 
 Categories: `agents`, `code-and-reviews`, `docs-and-notes`, `integrations`, `phone`, `usage-and-costs`, `appearance`, `workflow`.
 
@@ -190,6 +191,8 @@ The crawler writes these files. The site and the app read them from `https://ult
 `folder` (optional) is the folder name in the archive when it differs from `id`. `inferred` (optional, `true`) means the repo has no `ultimate.json`, so the permissions are detected.
 
 `attested` is `true` when GitHub has an artifact attestation for the asset's sha256 in the extension's repo (the release workflow made it). It is `false` when there is none. Old entries may lack it.
+
+`fork` (optional, on a version and on the extension) is the `owner/repo` of the fork from `ultimate.json`. The extension is "not checked": the crawler checks the archive, the license and the block list, but it does not type-check the code against any Ultimate. For such a version `checkedAgainst` is `null` (in `report.json` too), and the compatibility check skips it. The crawler rejects the release when the fork does not exist, is private, is not a fork of `HazAT/ultimate`, or belongs to another GitHub account than the extension repo. It checks this on every run. There is no fallback to the upstream check. An inferred manifest has no `fork`.
 
 `versions` is newest first. `latest` is the newest listed version. `createdAt` is the first listed release, `updatedAt` the newest.
 

@@ -48,6 +48,7 @@ const manifest = `{
           <tr><td><code>permissions</code></td><td>Optional. Any of <code>network</code>, <code>shell</code>, <code>files</code>, <code>models</code>, <code>secrets:NAME</code>. Ultimate does not enforce them. The page shows them before install.</td></tr>
           <tr><td><code>screenshots</code></td><td>Optional. Up to 6 paths in the folder (<code>.webp</code>, <code>.png</code>, <code>.jpg</code>, <code>.gif</code>). The first is the card image.</td></tr>
           <tr><td><code>license</code></td><td>Optional. An SPDX id. The repo license is used when it is missing. One of the two is required.</td></tr>
+          <tr><td><code>fork</code></td><td>Optional. <code>owner/repo</code> of your public fork of <code>HazAT/ultimate</code>, owned by the same GitHub account as the extension repo. The release is listed "not checked".</td></tr>
         </tbody>
       </table>
       <p>The folder needs <code>README.md</code> and <code>server.ts</code> or <code>web.solid.tsx</code>.</p>

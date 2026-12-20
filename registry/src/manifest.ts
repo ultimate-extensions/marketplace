@@ -20,6 +20,8 @@ export type Manifest = {
   permissions?: string[]
   screenshots?: string[]
   license?: string
+  // Set when the extension needs a public fork of HazAT/ultimate. The code is then not type-checked.
+  fork?: string
 }
 
 type Comparator = { op: '>=' | '>' | '<=' | '<' | '='; level: number }
@@ -48,7 +50,7 @@ export function satisfies(range: string, level: number): boolean {
 
 const known = new Set([
   'id', 'name', 'description', 'version', 'sdk', 'category',
-  'requires', 'permissions', 'screenshots', 'license',
+  'requires', 'permissions', 'screenshots', 'license', 'fork',
 ])
 const imageFile = /\.(webp|png|jpe?g|gif)$/i
 
@@ -117,5 +119,7 @@ export function validateManifest(value: unknown): string[] {
 
   if (m.license !== undefined && (typeof m.license !== 'string' || !m.license || m.license.length > 64))
     errors.push('"license" must be an SPDX id string.')
+  if (m.fork !== undefined && (typeof m.fork !== 'string' || !/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(m.fork)))
+    errors.push('"fork" must be a GitHub repo as owner/repo.')
   return errors
 }

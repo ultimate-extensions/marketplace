@@ -37,6 +37,12 @@ The catalogue lists an extension from a public GitHub repo with the topic `ultim
 - When `licenseInfo` is empty and the folder has no `license` in `ultimate.json`, ask the author which license to add (MIT and Apache-2.0 are common). Never pick one yourself.
 - A repo license covers the whole repo, also a dotfiles repo. Say so. An author who wants a license only for the extension can set `"license"` in `ultimate.json` instead.
 
+### Extension for a fork
+
+- When the extension needs your own public fork of `HazAT/ultimate`, set `"fork": "<owner>/<repo>"` in `ultimate.json`.
+- The fork must belong to the same GitHub account as the extension repo, and it must be public.
+- The release is then listed "not checked": the crawler does not type-check the code against Ultimate.
+
 ### 4. Write or update `ultimate.json`
 
 Put it in the extension folder. Fill it like this, then show it and ask the author to confirm or change it:

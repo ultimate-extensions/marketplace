@@ -81,3 +81,10 @@ test('tag parsing', () => {
   assert.deepEqual(parseTag('pull-requests/v1.4.0'), { path: 'pull-requests', version: '1.4.0' })
   for (const t of ['1.2.3', 'v1.2', 'v1.2.3-rc1', 'a/b/v1.2.3', '../v1.2.3', 'X/v1.2.3']) assert.equal(parseTag(t), null, t)
 })
+
+test('fork must be owner/repo', () => {
+  assert.deepEqual(validateManifest({ ...good, fork: 'marospekarik/ultimate' }), [])
+  assert.deepEqual(validateManifest({ ...good, fork: 'Ann-1/my.fork_x' }), [])
+  for (const fork of ['ultimate', 'a/b/c', 'a b/c', '/x', 'a/', 7, ''])
+    assert.match(validateManifest({ ...good, fork }).join(), /"fork" must be/, String(fork))
+})

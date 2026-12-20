@@ -33,7 +33,7 @@ export type CompatFile = {
 }
 export type RemovedEntry = { id: string; repo: string; version: string; reason: 'unmaintained'; redSince: string; removedAt: string }
 export type RemovedFile = { generatedAt: string; removed: RemovedEntry[] }
-type CatalogueVersion = { version: string; tag: string; sdk: string; url: string; sha256: string }
+type CatalogueVersion = { version: string; tag: string; sdk: string; url: string; sha256: string; fork?: string }
 type CatalogueExtension = { id: string; folder?: string; repo: string; versions: CatalogueVersion[] }
 
 export type CompatibilityOptions = {
@@ -197,6 +197,10 @@ export async function compatibility(opts: CompatibilityOptions): Promise<{ compa
     const prev = previous?.extensions[id]
     const fit = ext.versions.find((v) => satisfies(v.sdk, releaseLevel))
     const v = fit ?? newest
+    if (v.fork) {
+      log.push(`${id}: built for ${v.fork}, not checked.`)
+      continue
+    }
     let release: Side
     if (!fit) {
       release = { ok: false, output: `No version declares the API level ${releaseLevel}` }

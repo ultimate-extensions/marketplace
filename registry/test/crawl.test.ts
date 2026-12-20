@@ -215,3 +215,80 @@ test('blocked.json source is validated', () => {
   assert.throws(() => parseBlocked({ blocked: [{ ...ok, note: undefined }] }), /"note" is missing/)
   assert.throws(() => parseBlocked({ blocked: [{ ...ok, blockedAt: undefined }] }), /"blockedAt" is missing/)
 })
+
+test('crawl: a release with "fork" is not type-checked and follows the fork rule', async () => {
+  const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex')
+  const forkOf = (over: object = {}) => ({ private: false, fork: true, owner: { login: 'Ann' }, source: { full_name: 'hazat/ULTIMATE' }, ...over })
+  const forks: Record<string, object | undefined> = {
+    'ann/ultimate': forkOf(),
+    'bob/ultimate': forkOf({ owner: { login: 'bob' } }),
+    'ann/plain': forkOf({ fork: false, source: undefined }),
+    'ann/other': forkOf({ source: undefined, parent: { full_name: 'other/x' } }),
+    'ann/secret': forkOf({ private: true }),
+  }
+  const run = async (fork: string | undefined, previous?: { releases: any[] }, state = { apiCalls: 0 }) => {
+    const bytes = tarball('f', folder('hello', manifest(fork ? { fork } : {})))
+    const asset = { name: 'hello-1.0.0.tar.gz', size: bytes.length, download_count: 1, browser_download_url: 'https://dl/f', digest: `sha256:${sha(bytes)}` }
+    const repo = { full_name: 'ann/exts', fork: false, archived: false, owner: { login: 'ann' }, license: { spdx_id: 'MIT' } }
+    const fakeFetch = (async (url: string) => {
+      const u = String(url)
+      const json = (body: unknown) => new Response(JSON.stringify(body))
+      const forkRepo = /^https:\/\/api\.github\.com\/repos\/([^/]+\/[^/]+)$/.exec(u)
+      if (forkRepo) {
+        state.apiCalls++
+        const body = forks[forkRepo[1]]
+        return body ? json(body) : new Response('missing', { status: 404 })
+      }
+      if (/\/git\/trees\//.test(u)) return json({ truncated: false, tree: ['server.ts', 'README.md'].map((f) => ({ path: `hello/${f}`, type: 'blob' })) })
+      if (u.includes('/search/repositories')) return json({ items: [repo] })
+      if (u.includes('/attestations/')) return new Response('none', { status: 404 })
+      if (/\/releases/.test(u)) return json([{ tag_name: 'hello/v1.0.0', draft: false, prerelease: false, published_at: '2026-12-10T00:00:00Z', assets: [asset] }])
+      return new Response(bytes)
+    }) as unknown as typeof fetch
+    let checks = 0
+    const check: CheckFn = async () => (checks++, { ok: true, output: '' })
+    const compat = { levels: [{ level: 1, from: 'v2026.12.0' }], pinned: 'v2026.12.1' }
+    const result = await crawl({ fetch: fakeFetch, check, compat, blocked: { blocked: [] }, builtins: [], previous, now: new Date('2026-12-16T12:00:00.000Z') })
+    return { result, checks, release: result.report.releases[0] }
+  }
+
+  const ok = await run('ann/ultimate')
+  assert.equal(ok.release.status, 'listed')
+  assert.equal(ok.checks, 0)
+  assert.equal(ok.release.checkedAgainst, null)
+  const ext = ok.result.catalogue.extensions[0]
+  assert.equal(ext.fork, 'ann/ultimate')
+  assert.equal(ext.versions[0].fork, 'ann/ultimate')
+  assert.equal(ext.versions[0].checkedAgainst, null)
+
+  const wrong: [string, RegExp][] = [
+    ['bob/ultimate', /must belong to the GitHub account ann/],
+    ['ann/plain', /not a fork of HazAT\/ultimate/],
+    ['ann/other', /not a fork of HazAT\/ultimate/],
+    ['ann/secret', /does not exist or is private/],
+    ['ann/missing', /does not exist or is private/],
+  ]
+  for (const [fork, reason] of wrong) {
+    const r = await run(fork)
+    assert.equal(r.release.status, 'rejected', fork)
+    assert.match(r.release.reasons.join(), reason, fork)
+    assert.equal(r.checks, 0, fork)
+    assert.equal(r.result.catalogue.extensions.length, 0, fork)
+  }
+
+  // A cached listed fork release stays listed without a check. The fork rule runs again: a private fork is caught.
+  const state = { apiCalls: 0 }
+  const again = await run('ann/ultimate', ok.result.report, state)
+  assert.equal(again.release.status, 'listed')
+  assert.equal(again.checks, 0)
+  assert.equal(state.apiCalls, 1)
+  forks['ann/ultimate'] = forkOf({ private: true })
+  assert.equal((await run('ann/ultimate', ok.result.report)).release.status, 'rejected')
+  forks['ann/ultimate'] = forkOf()
+
+  // No field: the check runs as before.
+  const plain = await run(undefined)
+  assert.equal(plain.checks, 1)
+  assert.equal(plain.release.checkedAgainst, 'v2026.12.1')
+  assert.equal('fork' in plain.result.catalogue.extensions[0], false)
+})

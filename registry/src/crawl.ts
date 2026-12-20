@@ -58,7 +58,8 @@ export type ReportEntry = {
   status: 'listed' | 'rejected'
   reasons: string[]
   sha256: string
-  checkedAgainst: string
+  // null: the release is built for a fork and was not type-checked.
+  checkedAgainst: string | null
   checkedAt: string
   // Extra fields (not in the spec table): they let the next run reuse this result.
   checkReasons?: string[]
@@ -171,7 +172,34 @@ async function installCounts(opts: Options): Promise<Record<string, { installs: 
   }
 }
 
-type Checked = { reasons: string[]; sha256: string; size: number; manifest?: Manifest; inferred?: boolean }
+type ForkRepo = { private: boolean; fork: boolean; owner: { login: string }; source?: { full_name: string }; parent?: { full_name: string } }
+
+// The reasons a fork is not allowed. Empty means allowed. One API call per fork in each crawl run.
+function forkReasons(opts: Options, cache: Map<string, Promise<string[]>>, fork: string, repoOwner: string): Promise<string[]> {
+  const key = `${fork.toLowerCase()}\0${repoOwner.toLowerCase()}`
+  let found = cache.get(key)
+  if (!found) {
+    found = (async () => {
+      let info: ForkRepo
+      try {
+        info = await api<ForkRepo>(opts, `/repos/${fork}`)
+      } catch {
+        return [`The fork ${fork} does not exist or is private.`]
+      }
+      const reasons: string[] = []
+      if (info.private !== false) reasons.push(`The fork ${fork} does not exist or is private.`)
+      const upstream = (info.source?.full_name ?? info.parent?.full_name ?? '').toLowerCase()
+      if (info.fork !== true || upstream !== 'hazat/ultimate') reasons.push(`The repo ${fork} is not a fork of HazAT/ultimate.`)
+      if (info.owner?.login?.toLowerCase() !== repoOwner.toLowerCase())
+        reasons.push(`The fork ${fork} must belong to the GitHub account ${repoOwner}, the owner of the extension repo.`)
+      return reasons
+    })()
+    cache.set(key, found)
+  }
+  return found
+}
+
+type Checked = { reasons: string[]; sha256: string; size: number; manifest?: Manifest; inferred?: boolean; forkReasons?: string[] }
 
 // The folder of a `<id>/vX.Y.Z` tag: one tree call at the tag. A repo-root tag `vX.Y.Z` has the path ''.
 async function folderAt(opts: Options, repo: string, tag: string, id: string): Promise<{ path: string } | { reason: string }> {
@@ -241,7 +269,8 @@ export async function checkRelease(
     if (!existsSync(join(folder, 'server.ts')) && !existsSync(join(folder, 'web.solid.tsx')))
       reasons.push('The folder has neither server.ts nor web.solid.tsx.')
 
-    if (!reasons.length) {
+    // A release built for a fork is not type-checked: the fork rule runs in crawl().
+    if (!reasons.length && !manifest?.fork) {
       const result = await opts.check(folder)
       const output = result.output.replaceAll(`${dir}/`, '')
       if (!result.ok) reasons.push(`check-extension failed: ${output.split('\n').slice(-20).join('\n')}`)
@@ -283,12 +312,13 @@ export async function crawl(opts: Options) {
 
   const earlier = new Map((opts.previous?.releases ?? []).map((r) => [`${r.repo}\0${r.tag}\0${r.sha256}`, r]))
   const owner = new Map<string, string>()
+  const forks = new Map<string, Promise<string[]>>()
   const report: ReportEntry[] = []
   const listed: { entry: ReportEntry; seen: Seen }[] = []
 
   for (const s of seen) {
     const { repo, tag } = s
-    const base = { repo: repo.full_name, tag, id: s.parsed?.path ?? '', version: s.parsed?.version ?? '', checkedAgainst: pinned, checkedAt: stamp }
+    const base = { repo: repo.full_name, tag, id: s.parsed?.path ?? '', version: s.parsed?.version ?? '', checkedAgainst: pinned as string | null, checkedAt: stamp }
     const fail = (reasons: string[], sha256 = ''): void => void report.push({ ...base, status: 'rejected', reasons, sha256 })
     if (!s.parsed) {
       fail(['The tag is not vX.Y.Z or <id>/vX.Y.Z.'])
@@ -326,8 +356,15 @@ export async function crawl(opts: Options) {
     let attested = cached?.attested
     if (attested === undefined && !checked.reasons.length && checked.sha256) attested = await attestation(opts, repo.full_name, checked.sha256)
 
+    // A fork release is not type-checked. The fork rule runs again each run, also for a cached release.
+    const fork = checked.manifest?.fork
+    if (fork) {
+      base.checkedAgainst = null
+      if (!checked.reasons.length) checked = { ...checked, forkReasons: await forkReasons(opts, forks, fork, repo.owner.login) }
+    }
+
     const folderId = checked.manifest?.id ?? s.parsed.path ?? s.asset?.name.replace(/-\d+\.\d+\.\d+\.tar\.gz$/, '') ?? ''
-    const reasons = [...checked.reasons]
+    const reasons = [...checked.reasons, ...(checked.forkReasons ?? [])]
     if (!reasons.length && !licenseOf(checked.manifest?.license, repo.license)) reasons.push(noLicense)
     if (folderId && opts.builtins.includes(folderId)) reasons.push(`The id "${folderId}" is a built-in extension name.`)
     const idHit = folderId ? blockedBy(opts.blocked, 'id', folderId) : undefined
@@ -394,6 +431,7 @@ export async function crawl(opts: Options) {
       requires: m.requires ?? [],
       permissions: m.permissions ?? [],
       ...(latest.entry.inferred ? { inferred: true } : {}),
+      ...(m.fork ? { fork: m.fork } : {}),
       screenshots: (m.screenshots ?? []).map((s) => raw(latest.seen.tag, s)),
       readme: raw(latest.seen.tag, 'README.md'),
       createdAt: dates[0],
@@ -408,6 +446,7 @@ export async function crawl(opts: Options) {
         size: i.entry.size!,
         publishedAt: i.seen.release.published_at ?? stamp,
         checkedAgainst: i.entry.checkedAgainst,
+        ...(i.entry.manifest!.fork ? { fork: i.entry.manifest!.fork } : {}),
         ...(i.entry.attested === undefined ? {} : { attested: i.entry.attested }),
       })),
     })
