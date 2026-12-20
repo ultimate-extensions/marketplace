@@ -18,3 +18,16 @@ This file is for agents that publish an extension to this catalogue, or that wor
 - Never add an automatic check to the rules unless the crawler does it.
 - Write in short, plain sentences. The site says "Community catalogue" and "not reviewed" on every page.
 - In GitHub text, never write `@name` for an agent: it notifies the GitHub user of that name.
+
+## Before you call a public page or repo done
+
+Maros found these gaps himself. Check each one before you report a public change as done.
+
+1. The GitHub repo has a description, the homepage link and topics.
+2. An unknown path returns 404, not the home page.
+3. Each machine file (`/llms.txt`, `/rules.md`, JSON) has its own content type, not `text/html`.
+4. Each page has a title, a description and a social card.
+5. Each command that a user copies has a Copy button.
+6. The nav or the footer links each new page.
+
+A live check reads content, not only the status code. Wait for the `Crawl` run of the landed commit. Then check the status, the content type and one line of text of each changed path.
