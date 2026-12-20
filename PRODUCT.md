@@ -8,7 +8,7 @@ Ultimate Extensions is a community catalogue of extensions for [Ultimate](https:
 
 ## Purpose
 
-Since 2026-12-17, the purpose is inspiration for anyone who builds with Ultimate. Today people explore the extensions that others use. Later they can also explore whole project setups: agents, skills, settings, lander checks and memory habits. The catalogue is one part of that, not the whole point. [Maros, 2026-12-17]
+Since 2026-12-17, the purpose is inspiration for anyone who builds with Ultimate. Today people explore the extensions that others use. Whole project setups (agents, skills, settings, lander checks, memory habits) were planned as a later part. Maros parked them on 2026-12-20: design for extensions only. [Maros, 2026-12-17 and 2026-12-20]
 
 Monitoring stays small and cheap. Compatibility checks run against the latest Ultimate release only, not against its main branch. [Maros, 2026-12-17]
 
@@ -64,6 +64,5 @@ The landing hero is a painted night scene, polished and symmetric, like an Apple
 
 ## Open questions
 
-1. When "project setups" arrive, are they a second kind of listing on the same site, or a separate section?
-2. Is the main persona a user who already runs Ultimate, or also someone who does not have it yet?
-3. Should the site show the "inspiration" purpose in its copy? Today the hero says "Extensions for Ultimate".
+1. Is the main persona a user who already runs Ultimate, or also someone who does not have it yet?
+2. Should the site show the "inspiration" purpose in its copy? Today the hero says "Extensions for Ultimate".
