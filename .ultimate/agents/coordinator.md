@@ -1,6 +1,6 @@
 ---
 name: coordinator
-description: Coordinates one piece of work on Ultimate Extensions (the catalogue site, the crawler and the Market)
+addTools: []
 ---
 
 ## This repository
