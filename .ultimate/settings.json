@@ -1,5 +1,10 @@
 {
   "name": "Ultimate Extensions",
+  "extensions": {
+    "enable": [
+      "showme"
+    ]
+  },
   "isolates": {
     "worktree": {
       "setup": [
