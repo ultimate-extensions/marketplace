@@ -1,0 +1,1687 @@
+{
+  "generatedAt": "2026-12-26T13:51:19Z",
+  "releases": [
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "agent-usage/v1.0.0",
+      "id": "agent-usage",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "8306d9b93f21167e0fa1bb1dd273a1b7bee33d310694b16dc2505b94ed688d4e",
+      "checkReasons": [],
+      "size": 2924,
+      "attested": false,
+      "manifest": {
+        "id": "agent-usage",
+        "name": "Agent usage",
+        "description": "Shows how many times this project ran each agent, beside the agent in the Agents panel.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "agents",
+        "license": "Apache-2.0"
+      },
+      "path": "agent-usage"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "acp/v1.0.0",
+      "id": "acp",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "58a3334c4ee0582d38244994722286f3e07fe8ac12190c491110f5e1a65b2ab8",
+      "checkReasons": [],
+      "size": 26566,
+      "attested": false,
+      "manifest": {
+        "id": "acp",
+        "name": "ACP",
+        "description": "Chat with Antigravity through its Agent Client Protocol server.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "agents",
+        "requires": [
+          "agy"
+        ],
+        "permissions": [
+          "shell"
+        ],
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "acp"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "atlas/v1.0.0",
+      "id": "atlas",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "9cf3a917dc78805b8d78b5a936c790dd15b8a86721528eec612d66ec8e84b396",
+      "checkReasons": [],
+      "size": 545310,
+      "attested": false,
+      "manifest": {
+        "id": "atlas",
+        "name": "Atlas",
+        "description": "A code map of boxes you open in place, with quick answers about any box.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "docs-and-notes",
+        "requires": [
+          "git"
+        ],
+        "permissions": [
+          "shell",
+          "models"
+        ],
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "atlas"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "antigravity/v1.0.0",
+      "id": "antigravity",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "rejected",
+      "reasons": [
+        "check-extension failed: antigravity/server.ts(15,24): error TS2307: Cannot find module '../acp/api.ts' or its corresponding type declarations.\nantigravity/server.ts(16,36): error TS2307: Cannot find module '../acp/api.ts' or its corresponding type declarations.\nantigravity/server.ts(87,34): error TS18046: 'acp' is of type 'unknown'.\nantigravity/server.ts(98,26): error TS18046: 'acp' is of type 'unknown'."
+      ],
+      "sha256": "7fadb8e510d4030f6d1abe730c4f076b8fe1f96e01aca91c1d1592298ff09338",
+      "checkReasons": [
+        "check-extension failed: antigravity/server.ts(15,24): error TS2307: Cannot find module '../acp/api.ts' or its corresponding type declarations.\nantigravity/server.ts(16,36): error TS2307: Cannot find module '../acp/api.ts' or its corresponding type declarations.\nantigravity/server.ts(87,34): error TS18046: 'acp' is of type 'unknown'.\nantigravity/server.ts(98,26): error TS18046: 'acp' is of type 'unknown'."
+      ],
+      "size": 6018,
+      "path": "antigravity",
+      "rules": 2
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "cf-fetch/v1.0.0",
+      "id": "cf-fetch",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "rejected",
+      "reasons": [
+        "check-extension failed: cf-fetch/server.ts(35,22): error TS2339: Property 'signal' does not exist on type 'Context'."
+      ],
+      "sha256": "732dc7d89753d0a2a785583a0c5862c617b0bd6ece81625943c25cd3aad6d643",
+      "checkReasons": [
+        "check-extension failed: cf-fetch/server.ts(35,22): error TS2339: Property 'signal' does not exist on type 'Context'."
+      ],
+      "size": 2225,
+      "path": "cf-fetch",
+      "rules": 2
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "ephemeral/v1.0.0",
+      "id": "ephemeral",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "058c88e583114da582ef969bf95021011312b2dae47a3cdd79c97d816fdb2579",
+      "checkReasons": [],
+      "size": 30058,
+      "attested": false,
+      "manifest": {
+        "id": "ephemeral",
+        "name": "Ephemeral",
+        "description": "Runs a throwaway agent on one task in a fresh sandbox.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "agents",
+        "permissions": [
+          "files"
+        ],
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "ephemeral"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "freeup/v1.0.0",
+      "id": "freeup",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "rejected",
+      "reasons": [
+        "check-extension failed: freeup/web.solid.tsx(134,74): error TS2322: Type 'boolean' is not assignable to type 'void | Promise<unknown>'."
+      ],
+      "sha256": "280b009368b34830a83ad812c6f464337c17080f721ac491b423be13b7fd0c9d",
+      "checkReasons": [
+        "check-extension failed: freeup/web.solid.tsx(134,74): error TS2322: Type 'boolean' is not assignable to type 'void | Promise<unknown>'."
+      ],
+      "size": 7075,
+      "path": "freeup",
+      "rules": 2
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "native-bridge/v1.0.0",
+      "id": "native-bridge",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "rejected",
+      "reasons": [
+        "check-extension failed: native-bridge/web.solid.tsx(56,22): error TS2345: Argument of type 'number' is not assignable to parameter of type 'ConversationId'.\n  Type 'number' is not assignable to type '{ readonly [idBrand]: { readonly kind: \"conversation\"; readonly type: unknown; }; }'."
+      ],
+      "sha256": "380daa7e14ea37c9159679abe7d63dbb1c7eeaed8b63f0cf435725f76d18ed22",
+      "checkReasons": [
+        "check-extension failed: native-bridge/web.solid.tsx(56,22): error TS2345: Argument of type 'number' is not assignable to parameter of type 'ConversationId'.\n  Type 'number' is not assignable to type '{ readonly [idBrand]: { readonly kind: \"conversation\"; readonly type: unknown; }; }'."
+      ],
+      "size": 3168,
+      "path": "native-bridge",
+      "rules": 2
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "last30days/v1.0.0",
+      "id": "last30days",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "rejected",
+      "reasons": [
+        "check-extension failed: last30days/server.ts(133,22): error TS2339: Property 'signal' does not exist on type 'Context'."
+      ],
+      "sha256": "8c9c63a0bc36351869eb1acc33ec84a15d18ed0c7393c007c9c0b80dd0bbf742",
+      "checkReasons": [
+        "check-extension failed: last30days/server.ts(133,22): error TS2339: Property 'signal' does not exist on type 'Context'."
+      ],
+      "size": 4515,
+      "path": "last30days",
+      "rules": 2
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "docs/v1.0.0",
+      "id": "docs",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "rejected",
+      "reasons": [
+        "check-extension failed: docs/files.solid.tsx(4,15): error TS2305: Module '\"solid-js\"' has no exported member 'JSX'.\ndocs/promote.ts(267,15): error TS2339: Property 'dry' does not exist on type '{ commit: string; }'.\ndocs/promote.ts(270,19): error TS2339: Property 'url' does not exist on type '{ commit: string; }'.\ndocs/web.solid.tsx(545,53): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'Record<Since, number>'.\n  No index signature with a parameter of type 'string' was found on type 'Record<Since, number>'."
+      ],
+      "sha256": "cfb214571e4fb03529043b45b083d24359a684e2f51107ac3587fa52371a5119",
+      "checkReasons": [
+        "check-extension failed: docs/files.solid.tsx(4,15): error TS2305: Module '\"solid-js\"' has no exported member 'JSX'.\ndocs/promote.ts(267,15): error TS2339: Property 'dry' does not exist on type '{ commit: string; }'.\ndocs/promote.ts(270,19): error TS2339: Property 'url' does not exist on type '{ commit: string; }'.\ndocs/web.solid.tsx(545,53): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'Record<Since, number>'.\n  No index signature with a parameter of type 'string' was found on type 'Record<Since, number>'."
+      ],
+      "size": 108213,
+      "path": "docs",
+      "rules": 2
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "openai-images/v1.0.0",
+      "id": "openai-images",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "rejected",
+      "reasons": [
+        "check-extension failed: openai-images/images.ts(100,7): error TS2769: No overload matches this call.\n  The last overload gave the following error.\n    Type '{ 'content-type': string; authorization: string; } | { 'content-type'?: undefined; authorization: string; }' is not assignable to type 'HeadersInit | undefined'.\n      Type '{ 'content-type'?: undefined; authorization: string; }' is not assignable to type 'HeadersInit | undefined'.\n        Type '{ 'content-type'?: undefined; authorization: string; }' is not assignable to type 'undefined'."
+      ],
+      "sha256": "2e8c6fe9a7582784a429f55a128bcd514a5bcfafb23f0d50c80b5706c458e426",
+      "checkReasons": [
+        "check-extension failed: openai-images/images.ts(100,7): error TS2769: No overload matches this call.\n  The last overload gave the following error.\n    Type '{ 'content-type': string; authorization: string; } | { 'content-type'?: undefined; authorization: string; }' is not assignable to type 'HeadersInit | undefined'.\n      Type '{ 'content-type'?: undefined; authorization: string; }' is not assignable to type 'HeadersInit | undefined'.\n        Type '{ 'content-type'?: undefined; authorization: string; }' is not assignable to type 'undefined'."
+      ],
+      "size": 3839,
+      "path": "openai-images",
+      "rules": 2
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "phone-widget/v1.0.0",
+      "id": "phone-widget",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "5a50cb99c2f7c47a9433a3971c0adc59f2675e4d37a8bd8d71b0476b6bed6abf",
+      "checkReasons": [],
+      "size": 7892,
+      "attested": false,
+      "manifest": {
+        "id": "phone-widget",
+        "name": "Phone widget",
+        "description": "A launcher widget for your phone with a summary and a jot action for notes.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "phone",
+        "permissions": [
+          "network",
+          "files"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "phone-widget"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "phone-bottom-bar/v1.0.0",
+      "id": "phone-bottom-bar",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "4cea38088ca5b27fa635d1a3f1486bbfba27a62b989d13284062fdfddd623a49",
+      "checkReasons": [],
+      "size": 2875,
+      "attested": false,
+      "manifest": {
+        "id": "phone-bottom-bar",
+        "name": "Phone bottom bar",
+        "description": "Moves the surface tabs to a bar at the bottom of the screen on a phone.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "phone",
+        "license": "Apache-2.0"
+      },
+      "path": "phone-bottom-bar"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "pr-fit/v1.0.0",
+      "id": "pr-fit",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "495d7f4f0d11455d2ee7a76baf0f60e71ad171007a2a0287e77e529f6eb963ad",
+      "checkReasons": [],
+      "size": 25901,
+      "attested": false,
+      "manifest": {
+        "id": "pr-fit",
+        "name": "PR fit",
+        "description": "Marks each open pull request by how worth adopting it is for this fork.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "code-and-reviews",
+        "requires": [
+          "gh"
+        ],
+        "permissions": [
+          "shell",
+          "models"
+        ],
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "pr-fit"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "project-rail/v1.0.0",
+      "id": "project-rail",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "2654cd6a056076aa82d2b3e740b3c1284e6910be7738fd48e1bfe4cf343713b5",
+      "checkReasons": [],
+      "size": 23012,
+      "attested": false,
+      "manifest": {
+        "id": "project-rail",
+        "name": "Project rail",
+        "description": "A rail with one tile per running Ultimate project; click one to switch.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "permissions": [
+          "network",
+          "files"
+        ],
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "project-rail"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "reply/v1.0.0",
+      "id": "reply",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "rejected",
+      "reasons": [
+        "check-extension failed: reply/web.solid.tsx(10,3): error TS2305: Module '\"@/sdk/solid\"' has no exported member 'ComposerPrefix'.\nreply/web.solid.tsx(32,33): error TS2322: Type 'number' is not assignable to type 'ConversationId'.\n  Type 'number' is not assignable to type '{ readonly [idBrand]: { readonly kind: \"conversation\"; readonly type: unknown; }; }'.\nreply/web.solid.tsx(145,20): error TS2322: Type '(props: { entry: { id: number; conversationId: number; model?: { role: string; }[] | undefined; }; text: string; }) => Element' is not assignable to type 'Component<{ entry: EntryRecord; text: string; }>'.\n  Types of parameters 'props' and 'props' are incompatible.\n    Type '{ entry: EntryRecord; text: string; }' is not assignable to type '{ entry: { id: number; conversationId: number; model?: { role: string; }[] | undefined; }; text: string; }'.\n      The types of 'entry.model' are incompatible between these types.\n        Type 'readonly Message[] | undefined' is not assignable to type '{ role: string; }[] | undefined'.\n          The type 'readonly Message[]' is 'readonly' and cannot be assigned to the mutable type '{ role: string; }[]'."
+      ],
+      "sha256": "5b86384ecf25de512ba9a88ce324669dc94b663be7af966db4293d204fecf752",
+      "checkReasons": [
+        "check-extension failed: reply/web.solid.tsx(10,3): error TS2305: Module '\"@/sdk/solid\"' has no exported member 'ComposerPrefix'.\nreply/web.solid.tsx(32,33): error TS2322: Type 'number' is not assignable to type 'ConversationId'.\n  Type 'number' is not assignable to type '{ readonly [idBrand]: { readonly kind: \"conversation\"; readonly type: unknown; }; }'.\nreply/web.solid.tsx(145,20): error TS2322: Type '(props: { entry: { id: number; conversationId: number; model?: { role: string; }[] | undefined; }; text: string; }) => Element' is not assignable to type 'Component<{ entry: EntryRecord; text: string; }>'.\n  Types of parameters 'props' and 'props' are incompatible.\n    Type '{ entry: EntryRecord; text: string; }' is not assignable to type '{ entry: { id: number; conversationId: number; model?: { role: string; }[] | undefined; }; text: string; }'.\n      The types of 'entry.model' are incompatible between these types.\n        Type 'readonly Message[] | undefined' is not assignable to type '{ role: string; }[] | undefined'.\n          The type 'readonly Message[]' is 'readonly' and cannot be assigned to the mutable type '{ role: string; }[]'."
+      ],
+      "size": 2974,
+      "path": "reply",
+      "rules": 2
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "runpod/v1.0.0",
+      "id": "runpod",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "d34752fa28d1d27e3d61dde869b6160ad9ee05e65ade51d4a9d45f78ec0dbe48",
+      "checkReasons": [],
+      "size": 16622,
+      "attested": false,
+      "manifest": {
+        "id": "runpod",
+        "name": "Runpod",
+        "description": "Shows running Runpod pods with cost per hour, and Stop and Terminate buttons.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "usage-and-costs",
+        "permissions": [
+          "network",
+          "secrets:RUNPOD_API_KEY"
+        ],
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "runpod"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "restart-projects/v1.0.0",
+      "id": "restart-projects",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "23d0b0d37606709bbc12e7ef5658a4d4e1c98d694d9ea2dae92af2a84486712a",
+      "checkReasons": [],
+      "size": 5586,
+      "attested": false,
+      "manifest": {
+        "id": "restart-projects",
+        "name": "Restart projects",
+        "description": "Restarts every other running Ultimate project on this machine.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "permissions": [
+          "network",
+          "shell"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "restart-projects"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "pull-requests/v1.0.0",
+      "id": "pull-requests",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "rejected",
+      "reasons": [
+        "check-extension failed: pull-requests/server.ts(635,7): error TS2353: Object literal may only specify known properties, and 'maxBuffer' does not exist in type '{ cwd?: string | undefined; timeout?: number | undefined; }'.\npull-requests/server.ts(637,18): error TS2552: Cannot find name 'PrFile'. Did you mean 'File'?\npull-requests/web.solid.tsx(1574,57): error TS2353: Object literal may only specify known properties, and 'wide' does not exist in type 'Contribution'."
+      ],
+      "sha256": "b53a07fbc5f00bec7ff8e46947b4befe6e0e2a92ab4b320ce1029d2b18d8ebe1",
+      "checkReasons": [
+        "check-extension failed: pull-requests/server.ts(635,7): error TS2353: Object literal may only specify known properties, and 'maxBuffer' does not exist in type '{ cwd?: string | undefined; timeout?: number | undefined; }'.\npull-requests/server.ts(637,18): error TS2552: Cannot find name 'PrFile'. Did you mean 'File'?\npull-requests/web.solid.tsx(1574,57): error TS2353: Object literal may only specify known properties, and 'wide' does not exist in type 'Contribution'."
+      ],
+      "size": 64865,
+      "path": "pull-requests",
+      "rules": 2
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "secret-request/v1.0.0",
+      "id": "secret-request",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "23843a6ee1b6d9769a580096af9d3b4b894d7ba0086309a8cebf8d1e9ffbb1c0",
+      "checkReasons": [],
+      "size": 21932,
+      "attested": false,
+      "manifest": {
+        "id": "secret-request",
+        "name": "Secret request",
+        "description": "A masked card so an agent can ask for a key without it going into chat.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "permissions": [
+          "files"
+        ],
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "secret-request"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "subscriptions/v1.0.0",
+      "id": "subscriptions",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "a6853ead96a8a08f9ad24605c3867f6ac81809ad71c9d259e814c78612ab1cc0",
+      "checkReasons": [],
+      "size": 27965,
+      "attested": false,
+      "manifest": {
+        "id": "subscriptions",
+        "name": "Subscriptions",
+        "description": "Shows Claude, Ollama, Codex and Antigravity subscription usage as bars.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "usage-and-costs",
+        "requires": [
+          "agy"
+        ],
+        "permissions": [
+          "network",
+          "shell",
+          "files",
+          "secrets:OLLAMA_API_KEY"
+        ],
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "subscriptions"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "sync/v1.0.0",
+      "id": "sync",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "ec2551734a95a1c02066c6cb4458a6630f44c58afc1c35f3546640d07976bd6b",
+      "checkReasons": [],
+      "size": 26923,
+      "attested": false,
+      "manifest": {
+        "id": "sync",
+        "name": "Sync",
+        "description": "Shows git status against upstream, with pull, push and open-PR buttons.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "code-and-reviews",
+        "requires": [
+          "git",
+          "gh"
+        ],
+        "permissions": [
+          "shell",
+          "network"
+        ],
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "sync"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "talk/v1.0.0",
+      "id": "talk",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "rejected",
+      "reasons": [
+        "check-extension failed: talk/live.ts(52,5): error TS2741: Property '__promisify__' is missing in type '(run: any, ms: any) => Timeout' but required in type 'typeof setTimeout'.\ntalk/live.ts(52,11): error TS7006: Parameter 'run' implicitly has an 'any' type.\ntalk/live.ts(52,16): error TS7006: Parameter 'ms' implicitly has an 'any' type.\ntalk/web.solid.tsx(74,36): error TS2322: Type 'WebSocket' is not assignable to type 'Socket'.\n  Types of property 'onopen' are incompatible.\n    Type '((this: WebSocket, ev: Event) => any) | null' is not assignable to type '(() => void) | null'.\n      Type '(this: WebSocket, ev: Event) => any' is not assignable to type '() => void'.\n        Target signature provides too few arguments. Expected 1 or more, but got 0.\ntalk/web.solid.tsx(142,16): error TS2322: Type '{ variant: \"ghost\"; \"aria-label\": string; \"aria-pressed\": boolean; class: string; onClick: () => void; children: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<PartProps<\"button\", ButtonState>, \"onClick\" | \"type\"> & { disabled?: boolean | undefined; focusableWhenDisabled?: boolean | undefined; type?: \"button\" | ... 2 more ... | undefined; pendingAnnouncement?: string | undefined; } & PrimitiveOptions & { ...; } & ButtonVariants & { ...; }'.\n  Type '{ variant: \"ghost\"; \"aria-label\": string; \"aria-pressed\": boolean; class: string; onClick: () => void; children: Element; }' is not assignable to type 'Omit<PartProps<\"button\", ButtonState>, \"onClick\" | \"type\">'.\n    Types of property '\"aria-pressed\"' are incompatible.\n      Type 'boolean' is not assignable to type '\"mixed\" | EnumeratedPseudoBoolean | RemoveAttribute'."
+      ],
+      "sha256": "0ca144c9652d6c4a6cfe2eaccc70889854977efb425cc8db399020a4d4664391",
+      "checkReasons": [
+        "check-extension failed: talk/live.ts(52,5): error TS2741: Property '__promisify__' is missing in type '(run: any, ms: any) => Timeout' but required in type 'typeof setTimeout'.\ntalk/live.ts(52,11): error TS7006: Parameter 'run' implicitly has an 'any' type.\ntalk/live.ts(52,16): error TS7006: Parameter 'ms' implicitly has an 'any' type.\ntalk/web.solid.tsx(74,36): error TS2322: Type 'WebSocket' is not assignable to type 'Socket'.\n  Types of property 'onopen' are incompatible.\n    Type '((this: WebSocket, ev: Event) => any) | null' is not assignable to type '(() => void) | null'.\n      Type '(this: WebSocket, ev: Event) => any' is not assignable to type '() => void'.\n        Target signature provides too few arguments. Expected 1 or more, but got 0.\ntalk/web.solid.tsx(142,16): error TS2322: Type '{ variant: \"ghost\"; \"aria-label\": string; \"aria-pressed\": boolean; class: string; onClick: () => void; children: Element; }' is not assignable to type 'IntrinsicAttributes & Omit<PartProps<\"button\", ButtonState>, \"onClick\" | \"type\"> & { disabled?: boolean | undefined; focusableWhenDisabled?: boolean | undefined; type?: \"button\" | ... 2 more ... | undefined; pendingAnnouncement?: string | undefined; } & PrimitiveOptions & { ...; } & ButtonVariants & { ...; }'.\n  Type '{ variant: \"ghost\"; \"aria-label\": string; \"aria-pressed\": boolean; class: string; onClick: () => void; children: Element; }' is not assignable to type 'Omit<PartProps<\"button\", ButtonState>, \"onClick\" | \"type\">'.\n    Types of property '\"aria-pressed\"' are incompatible.\n      Type 'boolean' is not assignable to type '\"mixed\" | EnumeratedPseudoBoolean | RemoveAttribute'."
+      ],
+      "size": 12775,
+      "path": "talk",
+      "rules": 2
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "text-size/v1.0.0",
+      "id": "text-size",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "5ae2298c2c2f96f0263bb15884e976a218a330424ef3f30fdf010b66b2ec0b28",
+      "checkReasons": [],
+      "size": 3572,
+      "attested": false,
+      "manifest": {
+        "id": "text-size",
+        "name": "Text size",
+        "description": "Bigger text on touch screens and a command to pick the text size.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "appearance",
+        "permissions": [
+          "files"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "text-size"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "theme-sync/v1.0.0",
+      "id": "theme-sync",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "2adc2d59077ae64af6db6416482108735723b7d0e8de3f6d696b1c801bbac041",
+      "checkReasons": [],
+      "size": 1862,
+      "attested": false,
+      "manifest": {
+        "id": "theme-sync",
+        "name": "Theme sync",
+        "description": "One light or dark theme for every Ultimate project on this machine.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "appearance",
+        "permissions": [
+          "files"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "theme-sync"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "upstream-merge/v1.0.0",
+      "id": "upstream-merge",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "rejected",
+      "reasons": [
+        "check-extension failed: upstream-merge/server.ts(150,28): error TS2339: Property 'submit' does not exist on type 'WorkspaceService'."
+      ],
+      "sha256": "e67052174c9f63ffe3f9077e7a94640ca0c792fba38a50480a85f99502ebd465",
+      "checkReasons": [
+        "check-extension failed: upstream-merge/server.ts(150,28): error TS2339: Property 'submit' does not exist on type 'WorkspaceService'."
+      ],
+      "size": 10626,
+      "path": "upstream-merge",
+      "rules": 2
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "waiting-on-you/v1.0.0",
+      "id": "waiting-on-you",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "4a5bdf59839cce8fc36a32c8ab54c5391981e67d9d0582b22a1e7d508077a631",
+      "checkReasons": [],
+      "size": 25280,
+      "attested": false,
+      "manifest": {
+        "id": "waiting-on-you",
+        "name": "Waiting on you",
+        "description": "Puts MCP servers that miss a secret into the Inbox.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "waiting-on-you"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "swipe-drawers/v1.0.0",
+      "id": "swipe-drawers",
+      "version": "1.0.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "bce5040a80c08b9f06fac4ebbdd249dd1cc7c758066a0f2958f0db330b2055c4",
+      "checkReasons": [],
+      "size": 15156,
+      "attested": false,
+      "manifest": {
+        "id": "swipe-drawers",
+        "name": "Swipe drawers",
+        "description": "Swipe to open the sidebar and the panels on a phone.",
+        "version": "1.0.0",
+        "sdk": ">=1",
+        "category": "phone",
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "swipe-drawers"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "cf-fetch/v1.0.1",
+      "id": "cf-fetch",
+      "version": "1.0.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "2bbacaeda3bf48012c9276dfb76498ba74cd49091291a0e2c6152ad88909ff1a",
+      "checkReasons": [],
+      "size": 2229,
+      "attested": false,
+      "manifest": {
+        "id": "cf-fetch",
+        "name": "Cloudflare fetch",
+        "description": "Gives an agent a page reader that gets past Cloudflare-style bot checks.",
+        "version": "1.0.1",
+        "sdk": ">=1",
+        "category": "integrations",
+        "permissions": [
+          "shell",
+          "network"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "cf-fetch"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "docs/v1.0.1",
+      "id": "docs",
+      "version": "1.0.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "ad47d0bd93f0a4263ec8e3836f32dd95b79bff8807b24faf9adffefd2cf75066",
+      "checkReasons": [],
+      "size": 108238,
+      "attested": false,
+      "manifest": {
+        "id": "docs",
+        "name": "Docs",
+        "description": "A Docs app for any repository: Markdown and reports, with editing and comments.",
+        "version": "1.0.1",
+        "sdk": ">=1",
+        "category": "docs-and-notes",
+        "requires": [
+          "git",
+          "gh"
+        ],
+        "permissions": [
+          "network",
+          "shell",
+          "files",
+          "models"
+        ],
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "docs"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "antigravity/v1.0.1",
+      "id": "antigravity",
+      "version": "1.0.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "f3f5612949f0dbb25d961285cb08b2adb1d93e83b9b420f855d9aaf322bd3420",
+      "checkReasons": [],
+      "size": 6409,
+      "attested": false,
+      "manifest": {
+        "id": "antigravity",
+        "name": "Antigravity",
+        "description": "Lets an agent hand a task to Antigravity and get the result back as an input.",
+        "version": "1.0.1",
+        "sdk": ">=1",
+        "category": "agents",
+        "requires": [
+          "agy"
+        ],
+        "permissions": [
+          "shell"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "antigravity"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "freeup/v1.0.1",
+      "id": "freeup",
+      "version": "1.0.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "1dd3f0f34eff46f75fc95134b5e1f0e50a8db933dfc798398c5137ef7b7a734b",
+      "checkReasons": [],
+      "size": 7085,
+      "attested": false,
+      "manifest": {
+        "id": "freeup",
+        "name": "Free up",
+        "description": "Frees up RAM from the status line by stopping safe, restartable services.",
+        "version": "1.0.1",
+        "sdk": ">=1",
+        "category": "workflow",
+        "requires": [
+          "docker"
+        ],
+        "permissions": [
+          "shell"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "freeup"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "last30days/v1.0.1",
+      "id": "last30days",
+      "version": "1.0.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "b580a3cf7657155f0820338aded5777890826228d4b9c27708cd0ecd68f6622d",
+      "checkReasons": [],
+      "size": 4519,
+      "attested": false,
+      "manifest": {
+        "id": "last30days",
+        "name": "Last 30 days",
+        "description": "Gives an agent research across Reddit, Hacker News and GitHub, with no shell.",
+        "version": "1.0.1",
+        "sdk": ">=1",
+        "category": "integrations",
+        "requires": [
+          "python3.12"
+        ],
+        "permissions": [
+          "shell",
+          "network"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "last30days"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "native-bridge/v1.0.1",
+      "id": "native-bridge",
+      "version": "1.0.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "575c2bece9c99be5d5f761cbf22f736ea1c132f244869a9aa4efe73c83c43dc5",
+      "checkReasons": [],
+      "size": 3200,
+      "attested": false,
+      "manifest": {
+        "id": "native-bridge",
+        "name": "Native bridge",
+        "description": "Connects Ultimate pages to the Android app for push and share.",
+        "version": "1.0.1",
+        "sdk": ">=1",
+        "category": "phone",
+        "permissions": [
+          "network"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "native-bridge"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "openai-images/v1.0.1",
+      "id": "openai-images",
+      "version": "1.0.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "241e42ffdade7cbbc3a6974b897051629ed62af9c4e49b688e7da7d790a1de68",
+      "checkReasons": [],
+      "size": 3859,
+      "attested": false,
+      "manifest": {
+        "id": "openai-images",
+        "name": "OpenAI images",
+        "description": "Adds OpenAI image generation as a model provider for generateImages.",
+        "version": "1.0.1",
+        "sdk": ">=1",
+        "category": "integrations",
+        "permissions": [
+          "network",
+          "models",
+          "secrets:OPENAI_API_KEY"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "openai-images"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "pull-requests/v1.0.1",
+      "id": "pull-requests",
+      "version": "1.0.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "baacf8e487fbe48a4e30aeda10770da05ae617e7ee78099f980667df7cbf3b4a",
+      "checkReasons": [],
+      "size": 65765,
+      "attested": false,
+      "manifest": {
+        "id": "pull-requests",
+        "name": "Pull requests",
+        "description": "Review and merge GitHub pull requests without leaving Ultimate.",
+        "version": "1.0.1",
+        "sdk": ">=1",
+        "category": "code-and-reviews",
+        "requires": [
+          "gh",
+          "git"
+        ],
+        "permissions": [
+          "network",
+          "shell"
+        ],
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "pull-requests"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "reply/v1.0.1",
+      "id": "reply",
+      "version": "1.0.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "98f4d5bcdd3328682ef5e16a7acb05fbb189683856c03e715476977625311fb7",
+      "checkReasons": [],
+      "size": 3075,
+      "attested": false,
+      "manifest": {
+        "id": "reply",
+        "name": "Reply",
+        "description": "Answer one exact message, messenger style, with a quote card.",
+        "version": "1.0.1",
+        "sdk": ">=1",
+        "category": "workflow",
+        "license": "Apache-2.0"
+      },
+      "path": "reply"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "talk/v1.0.1",
+      "id": "talk",
+      "version": "1.0.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "e1f420e1178819cfa56ca707d5cf93eed12e45a6320c4ad4d329d312f230eb9d",
+      "checkReasons": [],
+      "size": 12612,
+      "attested": false,
+      "manifest": {
+        "id": "talk",
+        "name": "Talk",
+        "description": "Speak to your agent in real time from the composer, with a Gemini voice.",
+        "version": "1.0.1",
+        "sdk": ">=1",
+        "category": "agents",
+        "permissions": [
+          "network",
+          "secrets:GEMINI_API_KEY"
+        ],
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "talk"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "upstream-merge/v1.0.1",
+      "id": "upstream-merge",
+      "version": "1.0.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "3819ac23622d257aae1a45479c4ef0fea23c1f1438490c6472868916e5bd4f12",
+      "checkReasons": [],
+      "size": 10860,
+      "attested": false,
+      "manifest": {
+        "id": "upstream-merge",
+        "name": "Upstream merge",
+        "description": "Merges origin/main into the Ultimate clone with one press and no agent.",
+        "version": "1.0.1",
+        "sdk": ">=1",
+        "category": "code-and-reviews",
+        "requires": [
+          "git"
+        ],
+        "permissions": [
+          "shell",
+          "files"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "upstream-merge"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "marketplace/v0.2.0",
+      "id": "marketplace",
+      "version": "0.2.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "f2fa79f2e3116411902f1abf35dd26f1814a56ed3b7910918bc31d48ca240b81",
+      "checkReasons": [],
+      "size": 16125,
+      "attested": false,
+      "manifest": {
+        "id": "marketplace",
+        "name": "Marketplace",
+        "description": "Browse community extensions and install, update, pin or remove them inside Ultimate.",
+        "version": "0.2.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "requires": [
+          "tar"
+        ],
+        "permissions": [
+          "network",
+          "files"
+        ],
+        "license": "MIT"
+      },
+      "path": "marketplace"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "marketplace/v0.3.0",
+      "id": "marketplace",
+      "version": "0.3.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "ed3402952a6c3ea5c95adf1e6bd6b247f12f50b67102c5c3d87ceb3c923a5ccc",
+      "checkReasons": [],
+      "size": 20010,
+      "attested": true,
+      "manifest": {
+        "id": "marketplace",
+        "name": "Marketplace",
+        "description": "Browse community extensions and install, update, pin or remove them inside Ultimate.",
+        "version": "0.3.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "requires": [
+          "tar"
+        ],
+        "permissions": [
+          "network",
+          "files"
+        ],
+        "license": "MIT"
+      },
+      "path": "marketplace"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "marketplace/v0.4.0",
+      "id": "marketplace",
+      "version": "0.4.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "f27dff6832cb1d8557b9374ba28260f6f7c6419ba53b5757b6302f1e58f130d0",
+      "checkReasons": [],
+      "size": 20115,
+      "attested": true,
+      "manifest": {
+        "id": "marketplace",
+        "name": "Marketplace",
+        "description": "Browse community extensions and install, update, pin or remove them inside Ultimate.",
+        "version": "0.4.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "requires": [
+          "tar"
+        ],
+        "permissions": [
+          "network",
+          "files"
+        ],
+        "license": "MIT"
+      },
+      "path": "marketplace"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "talk/v1.1.0",
+      "id": "talk",
+      "version": "1.1.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "1aab3a6b3db5c961f4bd6fd0956b921442017dcf82fba376c673697209b4ba91",
+      "checkReasons": [],
+      "size": 16979,
+      "attested": true,
+      "manifest": {
+        "id": "talk",
+        "name": "Talk",
+        "description": "Speak to your agent in real time from the composer, with a Gemini voice.",
+        "version": "1.1.0",
+        "sdk": ">=1",
+        "category": "agents",
+        "permissions": [
+          "network",
+          "secrets:GEMINI_API_KEY"
+        ],
+        "screenshots": [
+          "screenshot.webp"
+        ],
+        "license": "Apache-2.0"
+      },
+      "path": "talk"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "marketplace/v0.5.0",
+      "id": "marketplace",
+      "version": "0.5.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "023c31fde24535580a8d76dd538efde8296297e873ecd404a48cdca8afe92cff",
+      "checkReasons": [],
+      "size": 21272,
+      "attested": true,
+      "manifest": {
+        "id": "marketplace",
+        "name": "Marketplace",
+        "description": "Browse community extensions and install, update, pin or remove them inside Ultimate.",
+        "version": "0.5.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "requires": [
+          "tar"
+        ],
+        "permissions": [
+          "network",
+          "files"
+        ],
+        "license": "MIT"
+      },
+      "path": "marketplace"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.1.0",
+      "id": "circle",
+      "version": "0.1.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "rejected",
+      "reasons": [
+        "check-extension failed: circle/web.solid.tsx(6,33): error TS2307: Cannot find module '@/components/ui/avatar.solid.tsx' or its corresponding type declarations.\ncircle/web.solid.tsx(15,43): error TS2305: Module '\"@/../../extensions/messages/ui.solid.tsx\"' has no exported member 'OptionMarks'.\ncircle/web.solid.tsx(16,26): error TS2305: Module '\"@/../../extensions/messages/ui.solid.tsx\"' has no exported member 'OptionMark'."
+      ],
+      "sha256": "3b9a9ad50a923820dda44b5de5622148f7c98d7e83cf08d787a3a970c0dc91e1",
+      "checkReasons": [
+        "check-extension failed: circle/web.solid.tsx(6,33): error TS2307: Cannot find module '@/components/ui/avatar.solid.tsx' or its corresponding type declarations.\ncircle/web.solid.tsx(15,43): error TS2305: Module '\"@/../../extensions/messages/ui.solid.tsx\"' has no exported member 'OptionMarks'.\ncircle/web.solid.tsx(16,26): error TS2305: Module '\"@/../../extensions/messages/ui.solid.tsx\"' has no exported member 'OptionMark'."
+      ],
+      "size": 31197,
+      "path": "circle",
+      "rules": 2
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "marketplace/v0.6.0",
+      "id": "marketplace",
+      "version": "0.6.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "838bf7e37bd2aabe8a00b08eaaacc59ddfe8d46300179b0cfaf1c64ba37e2c12",
+      "checkReasons": [],
+      "size": 22905,
+      "attested": true,
+      "manifest": {
+        "id": "marketplace",
+        "name": "Marketplace",
+        "description": "Browse community extensions and install, update, pin or remove them inside Ultimate.",
+        "version": "0.6.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "requires": [
+          "tar"
+        ],
+        "permissions": [
+          "network",
+          "files"
+        ],
+        "license": "MIT"
+      },
+      "path": "marketplace"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.1.1",
+      "id": "circle",
+      "version": "0.1.1",
+      "checkedAgainst": null,
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "7f46afc38e807218a62e33de4d71e80a6ab6a97a98ef8df672834085136de48e",
+      "checkReasons": [],
+      "size": 31183,
+      "attested": true,
+      "manifest": {
+        "id": "circle",
+        "name": "Circle",
+        "description": "Ask your founder circle on an answer card, end-to-end encrypted through a small relay.",
+        "version": "0.1.1",
+        "sdk": ">=1",
+        "category": "workflow",
+        "screenshots": [],
+        "license": "Apache-2.0",
+        "permissions": [
+          "network",
+          "files"
+        ],
+        "fork": "marospekarik/ultimate"
+      },
+      "path": "circle"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "marketplace/v0.7.0",
+      "id": "marketplace",
+      "version": "0.7.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "8631715de3460d00bf58e3f5c05bbfc9b8a274bb5fa3cdeadcd20f27d7f9f060",
+      "checkReasons": [],
+      "size": 24808,
+      "attested": true,
+      "manifest": {
+        "id": "marketplace",
+        "name": "Marketplace",
+        "description": "Browse community extensions and install, update, pin or remove them inside Ultimate.",
+        "version": "0.7.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "requires": [
+          "tar"
+        ],
+        "permissions": [
+          "network",
+          "files"
+        ],
+        "license": "MIT"
+      },
+      "path": "marketplace"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.1.2",
+      "id": "circle",
+      "version": "0.1.2",
+      "checkedAgainst": null,
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "b57621e00d3ed6bcf5ac9009d796e51812e346bdcba3f8c57c4ee45b1fd0d263",
+      "checkReasons": [],
+      "size": 31798,
+      "attested": true,
+      "manifest": {
+        "id": "circle",
+        "name": "Circle",
+        "description": "Ask your founder circle on an answer card, end-to-end encrypted through a small relay.",
+        "version": "0.1.2",
+        "sdk": ">=1",
+        "category": "workflow",
+        "screenshots": [],
+        "license": "Apache-2.0",
+        "permissions": [
+          "network",
+          "files"
+        ],
+        "fork": "marospekarik/ultimate"
+      },
+      "path": "circle"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.2.0",
+      "id": "circle",
+      "version": "0.2.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "b448e483c98d16e2ccf236a981f4be7696f7e868473ffed5551653fa8ee6d296",
+      "checkReasons": [],
+      "size": 32012,
+      "attested": true,
+      "manifest": {
+        "id": "circle",
+        "name": "Circle",
+        "description": "Ask your founder circle on an answer card, end-to-end encrypted through a small relay.",
+        "version": "0.2.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "screenshots": [],
+        "license": "Apache-2.0",
+        "permissions": [
+          "network",
+          "files"
+        ]
+      },
+      "path": "circle"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.2.1",
+      "id": "circle",
+      "version": "0.2.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "653da305398bb652afd3160469ef638700366d693c76548d26aebe004ac201b6",
+      "checkReasons": [],
+      "size": 39253,
+      "attested": true,
+      "manifest": {
+        "id": "circle",
+        "name": "Circle",
+        "description": "Ask your founder circle on an answer card, end-to-end encrypted through a small relay.",
+        "version": "0.2.1",
+        "sdk": ">=1",
+        "category": "workflow",
+        "screenshots": [],
+        "license": "Apache-2.0",
+        "permissions": [
+          "network",
+          "files"
+        ]
+      },
+      "path": "circle"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.3.0",
+      "id": "circle",
+      "version": "0.3.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "ad54c2455c3be89fe035a303b194288d1db0fc7e6c5f378653b9c9169a396593",
+      "checkReasons": [],
+      "size": 48281,
+      "attested": true,
+      "manifest": {
+        "id": "circle",
+        "name": "Circle",
+        "description": "Ask your founder circle on an answer card, or let a hub's agents ask it, end-to-end encrypted through a small relay.",
+        "version": "0.3.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "screenshots": [],
+        "license": "Apache-2.0",
+        "permissions": [
+          "network",
+          "files"
+        ]
+      },
+      "path": "circle"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.4.0",
+      "id": "circle",
+      "version": "0.4.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "2e8f9d91adafc7e51f42842511dd1e8434ee9407cfc0edaea7d102e65a70fc7b",
+      "checkReasons": [],
+      "size": 64895,
+      "attested": true,
+      "manifest": {
+        "id": "circle",
+        "name": "Circle",
+        "description": "Ask your founder circle on an answer card, or let a hub's agents ask it, end-to-end encrypted through a small relay.",
+        "version": "0.4.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "screenshots": [],
+        "license": "Apache-2.0",
+        "permissions": [
+          "network",
+          "files"
+        ]
+      },
+      "path": "circle"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.5.0",
+      "id": "circle",
+      "version": "0.5.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "rejected",
+      "reasons": [
+        "check-extension failed: circle/server.ts(1067,20): error TS2339: Property 'submit' does not exist on type 'WorkspaceService'."
+      ],
+      "sha256": "20ac3e2a47d543064212315deb87ce75dd1d0f20829d3c5de123a62f91e069e9",
+      "checkReasons": [
+        "check-extension failed: circle/server.ts(1067,20): error TS2339: Property 'submit' does not exist on type 'WorkspaceService'."
+      ],
+      "size": 86431,
+      "path": "circle",
+      "rules": 2
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.5.1",
+      "id": "circle",
+      "version": "0.5.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "73a586e6e4cd3870dbacce229370e58d8c02f2cf447904cc2350a2e53bf59a70",
+      "checkReasons": [],
+      "size": 86511,
+      "attested": true,
+      "manifest": {
+        "id": "circle",
+        "name": "Circle",
+        "description": "Ask your founder circle on an answer card, or let a hub's agents ask it, end-to-end encrypted through a small relay.",
+        "version": "0.5.1",
+        "sdk": ">=1",
+        "category": "workflow",
+        "screenshots": [],
+        "license": "Apache-2.0",
+        "permissions": [
+          "network",
+          "files"
+        ]
+      },
+      "path": "circle"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.6.0",
+      "id": "circle",
+      "version": "0.6.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "abdc46f121872cb0d788104573e6a37735672771785622b73dd30692b6d71b8a",
+      "checkReasons": [],
+      "size": 98042,
+      "attested": true,
+      "manifest": {
+        "id": "circle",
+        "name": "Circle",
+        "description": "Ask your founder circle on an answer card, or let a hub's agents ask it, end-to-end encrypted through a small relay.",
+        "version": "0.6.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "screenshots": [],
+        "license": "Apache-2.0",
+        "permissions": [
+          "network",
+          "files"
+        ]
+      },
+      "path": "circle"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.6.1",
+      "id": "circle",
+      "version": "0.6.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "e2e273838b57227347f7564b8282e213883507f8ab6cfb0c4d7e5b09a11e3c25",
+      "checkReasons": [],
+      "size": 98151,
+      "attested": true,
+      "manifest": {
+        "id": "circle",
+        "name": "Circle",
+        "description": "Ask your founder circle on an answer card, or let a hub's agents ask it, end-to-end encrypted through a small relay.",
+        "version": "0.6.1",
+        "sdk": ">=1",
+        "category": "workflow",
+        "screenshots": [],
+        "license": "Apache-2.0",
+        "permissions": [
+          "network",
+          "files"
+        ]
+      },
+      "path": "circle"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.7.0",
+      "id": "circle",
+      "version": "0.7.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "f5500a03733835e7880d72d10361cf87723259d10959fc041be3a95060fcf23a",
+      "checkReasons": [],
+      "size": 110084,
+      "attested": true,
+      "manifest": {
+        "id": "circle",
+        "name": "Circle",
+        "description": "Ask your founder circle on an answer card, or let a hub's agents ask it, end-to-end encrypted through a small relay.",
+        "version": "0.7.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "screenshots": [],
+        "license": "Apache-2.0",
+        "permissions": [
+          "network",
+          "files"
+        ]
+      },
+      "path": "circle"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.8.0",
+      "id": "circle",
+      "version": "0.8.0",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "005145bcd748ea45a9b9d6ce5df2173638b7727d897e7330bd0e32943d770268",
+      "checkReasons": [],
+      "size": 123052,
+      "attested": true,
+      "manifest": {
+        "id": "circle",
+        "name": "Circle",
+        "description": "Ask your founder circle on an answer card, or let a hub's agents ask it, end-to-end encrypted through a small relay.",
+        "version": "0.8.0",
+        "sdk": ">=1",
+        "category": "workflow",
+        "screenshots": [],
+        "license": "Apache-2.0",
+        "permissions": [
+          "network",
+          "files"
+        ]
+      },
+      "path": "circle"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.8.1",
+      "id": "circle",
+      "version": "0.8.1",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "1494c216ef8acd995ce50410199fb84844ffdd337a7110e48a25fba0f0c5e356",
+      "checkReasons": [],
+      "size": 126008,
+      "attested": true,
+      "manifest": {
+        "id": "circle",
+        "name": "Circle",
+        "description": "Ask your founder circle on an answer card, or let a hub's agents ask it, end-to-end encrypted through a small relay.",
+        "version": "0.8.1",
+        "sdk": ">=1",
+        "category": "workflow",
+        "screenshots": [],
+        "license": "Apache-2.0",
+        "permissions": [
+          "network",
+          "files"
+        ]
+      },
+      "path": "circle"
+    },
+    {
+      "repo": "marospekarik/ultimate-extensions",
+      "tag": "circle/v0.8.2",
+      "id": "circle",
+      "version": "0.8.2",
+      "checkedAgainst": "v2026.12.1",
+      "checkedAt": "2026-12-26T13:51:19Z",
+      "status": "listed",
+      "reasons": [],
+      "sha256": "bea7da9f55a3839b42370a894a87b9fa26b5e940de3002dc22a7eed5f2d9a883",
+      "checkReasons": [],
+      "size": 131228,
+      "attested": true,
+      "manifest": {
+        "id": "circle",
+        "name": "Circle",
+        "description": "Ask your founder circle on an answer card, or let a hub's agents ask it, end-to-end encrypted through a small relay.",
+        "version": "0.8.2",
+        "sdk": ">=1",
+        "category": "workflow",
+        "screenshots": [],
+        "license": "Apache-2.0",
+        "permissions": [
+          "network",
+          "files"
+        ]
+      },
+      "path": "circle"
+    }
+  ]
+}

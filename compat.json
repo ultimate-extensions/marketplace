@@ -1,0 +1,399 @@
+{
+  "generatedAt": "2026-12-21T11:01:04Z",
+  "release": {
+    "tag": "v2026.12.2",
+    "level": 2
+  },
+  "extensions": {
+    "acp": {
+      "version": "1.0.0",
+      "tag": "acp/v1.0.0",
+      "sha256": "58a3334c4ee0582d38244994722286f3e07fe8ac12190c491110f5e1a65b2ab8",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "agent-usage": {
+      "version": "1.0.0",
+      "tag": "agent-usage/v1.0.0",
+      "sha256": "8306d9b93f21167e0fa1bb1dd273a1b7bee33d310694b16dc2505b94ed688d4e",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "antigravity": {
+      "version": "1.0.1",
+      "tag": "antigravity/v1.0.1",
+      "sha256": "f3f5612949f0dbb25d961285cb08b2adb1d93e83b9b420f855d9aaf322bd3420",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "atlas": {
+      "version": "1.0.0",
+      "tag": "atlas/v1.0.0",
+      "sha256": "9cf3a917dc78805b8d78b5a936c790dd15b8a86721528eec612d66ec8e84b396",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "cf-fetch": {
+      "version": "1.0.1",
+      "tag": "cf-fetch/v1.0.1",
+      "sha256": "2bbacaeda3bf48012c9276dfb76498ba74cd49091291a0e2c6152ad88909ff1a",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "circle": {
+      "version": "0.2.1",
+      "tag": "circle/v0.2.1",
+      "sha256": "653da305398bb652afd3160469ef638700366d693c76548d26aebe004ac201b6",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "docs": {
+      "version": "1.0.1",
+      "tag": "docs/v1.0.1",
+      "sha256": "ad47d0bd93f0a4263ec8e3836f32dd95b79bff8807b24faf9adffefd2cf75066",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "ephemeral": {
+      "version": "1.0.0",
+      "tag": "ephemeral/v1.0.0",
+      "sha256": "058c88e583114da582ef969bf95021011312b2dae47a3cdd79c97d816fdb2579",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "freeup": {
+      "version": "1.0.1",
+      "tag": "freeup/v1.0.1",
+      "sha256": "1dd3f0f34eff46f75fc95134b5e1f0e50a8db933dfc798398c5137ef7b7a734b",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "last30days": {
+      "version": "1.0.1",
+      "tag": "last30days/v1.0.1",
+      "sha256": "b580a3cf7657155f0820338aded5777890826228d4b9c27708cd0ecd68f6622d",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "marketplace": {
+      "version": "0.7.0",
+      "tag": "marketplace/v0.7.0",
+      "sha256": "8631715de3460d00bf58e3f5c05bbfc9b8a274bb5fa3cdeadcd20f27d7f9f060",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "native-bridge": {
+      "version": "1.0.1",
+      "tag": "native-bridge/v1.0.1",
+      "sha256": "575c2bece9c99be5d5f761cbf22f736ea1c132f244869a9aa4efe73c83c43dc5",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "openai-images": {
+      "version": "1.0.1",
+      "tag": "openai-images/v1.0.1",
+      "sha256": "241e42ffdade7cbbc3a6974b897051629ed62af9c4e49b688e7da7d790a1de68",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "phone-bottom-bar": {
+      "version": "1.0.0",
+      "tag": "phone-bottom-bar/v1.0.0",
+      "sha256": "4cea38088ca5b27fa635d1a3f1486bbfba27a62b989d13284062fdfddd623a49",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "phone-widget": {
+      "version": "1.0.0",
+      "tag": "phone-widget/v1.0.0",
+      "sha256": "5a50cb99c2f7c47a9433a3971c0adc59f2675e4d37a8bd8d71b0476b6bed6abf",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "pr-fit": {
+      "version": "1.0.0",
+      "tag": "pr-fit/v1.0.0",
+      "sha256": "495d7f4f0d11455d2ee7a76baf0f60e71ad171007a2a0287e77e529f6eb963ad",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "project-rail": {
+      "version": "1.0.0",
+      "tag": "project-rail/v1.0.0",
+      "sha256": "2654cd6a056076aa82d2b3e740b3c1284e6910be7738fd48e1bfe4cf343713b5",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "pull-requests": {
+      "version": "1.0.1",
+      "tag": "pull-requests/v1.0.1",
+      "sha256": "baacf8e487fbe48a4e30aeda10770da05ae617e7ee78099f980667df7cbf3b4a",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "reply": {
+      "version": "1.0.1",
+      "tag": "reply/v1.0.1",
+      "sha256": "98f4d5bcdd3328682ef5e16a7acb05fbb189683856c03e715476977625311fb7",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "restart-projects": {
+      "version": "1.0.0",
+      "tag": "restart-projects/v1.0.0",
+      "sha256": "23d0b0d37606709bbc12e7ef5658a4d4e1c98d694d9ea2dae92af2a84486712a",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "runpod": {
+      "version": "1.0.0",
+      "tag": "runpod/v1.0.0",
+      "sha256": "d34752fa28d1d27e3d61dde869b6160ad9ee05e65ade51d4a9d45f78ec0dbe48",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "secret-request": {
+      "version": "1.0.0",
+      "tag": "secret-request/v1.0.0",
+      "sha256": "23843a6ee1b6d9769a580096af9d3b4b894d7ba0086309a8cebf8d1e9ffbb1c0",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "subscriptions": {
+      "version": "1.0.0",
+      "tag": "subscriptions/v1.0.0",
+      "sha256": "a6853ead96a8a08f9ad24605c3867f6ac81809ad71c9d259e814c78612ab1cc0",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "swipe-drawers": {
+      "version": "1.0.0",
+      "tag": "swipe-drawers/v1.0.0",
+      "sha256": "bce5040a80c08b9f06fac4ebbdd249dd1cc7c758066a0f2958f0db330b2055c4",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "sync": {
+      "version": "1.0.0",
+      "tag": "sync/v1.0.0",
+      "sha256": "ec2551734a95a1c02066c6cb4458a6630f44c58afc1c35f3546640d07976bd6b",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "talk": {
+      "version": "1.1.0",
+      "tag": "talk/v1.1.0",
+      "sha256": "1aab3a6b3db5c961f4bd6fd0956b921442017dcf82fba376c673697209b4ba91",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "text-size": {
+      "version": "1.0.0",
+      "tag": "text-size/v1.0.0",
+      "sha256": "5ae2298c2c2f96f0263bb15884e976a218a330424ef3f30fdf010b66b2ec0b28",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "theme-sync": {
+      "version": "1.0.0",
+      "tag": "theme-sync/v1.0.0",
+      "sha256": "2adc2d59077ae64af6db6416482108735723b7d0e8de3f6d696b1c801bbac041",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "upstream-merge": {
+      "version": "1.0.1",
+      "tag": "upstream-merge/v1.0.1",
+      "sha256": "3819ac23622d257aae1a45479c4ef0fea23c1f1438490c6472868916e5bd4f12",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    },
+    "waiting-on-you": {
+      "version": "1.0.0",
+      "tag": "waiting-on-you/v1.0.0",
+      "sha256": "4a5bdf59839cce8fc36a32c8ab54c5391981e67d9d0582b22a1e7d508077a631",
+      "state": "works",
+      "release": {
+        "ok": true
+      },
+      "checkedAt": "2026-12-21T11:01:04Z",
+      "redSince": null,
+      "hidden": false,
+      "issue": null
+    }
+  }
+}
